@@ -6,6 +6,9 @@ import AdminLayout from '@/components/AdminLayout';
 import { Card, Button } from '@/components/ui';
 import dataService from '@/lib/dataService';
 import { useToast } from '@/components/ui/ToastContext';
+import { proximosFeriados } from '@/lib/feriados';
+import { useGrupo } from '@/lib/grupo';
+import { supabase } from '@/lib/supabase';
 
 const DAYS = ['monday','tuesday','wednesday','thursday','friday','saturday','sunday'];
 const DAY_LABELS = { monday:'Segunda', tuesday:'Terça', wednesday:'Quarta', thursday:'Quinta', friday:'Sexta', saturday:'Sábado', sunday:'Domingo' };
@@ -106,6 +109,114 @@ export default function Hours() {
         })}
         <div className="mt-24"><Button variant="primary" onClick={guardar} disabled={aGravar || !mexido}><Clock size={16} /> {aGravar ? 'A guardar…' : mexido ? 'Guardar horários' : 'Guardado'}</Button></div>
       </Card>
+
+      <Feriados />
     </AdminLayout>
+  );
+}
+
+/*
+ * FERIADOS (30/11/2026, a Dulce). Com «Fechar nos feriados» ligado, o site de
+ * marcações não mostra horas nesses dias. O painel continua a deixar marcar à
+ * mão (abrir num feriado para um cliente é decisão do dono).
+ * Numa marca com várias casas, grava-se em todas (a dona fecha a marca, não
+ * uma casa de cada vez) — guardar_feriados_do_grupo, FERIADOS_2026-11-30.sql.
+ */
+const fmtDia = ds => new Date(ds + 'T12:00:00').toLocaleDateString('pt-PT', { weekday: 'long', day: 'numeric', month: 'long' });
+
+function Feriados() {
+  const data = useStore();
+  const toast = useToast();
+  const grupo = useGrupo();
+  const atual = data.business?.feriados || {};
+  const [f, setF] = useState(() => ({ fechar: false, carnaval: false, municipal: [], abertos: [], ...atual }));
+  const [mexido, setMexido] = useState(false);
+  const [aGravar, setAGravar] = useState(false);
+  const [mun, setMun] = useState('');
+  useEffect(() => { if (!mexido) setF({ fechar: false, carnaval: false, municipal: [], abertos: [], ...(data.business?.feriados || {}) }); /* eslint-disable-next-line */ }, [data.business?.feriados]);
+  const mudar = campos => { setMexido(true); setF(x => ({ ...x, ...campos })); };
+  const proximos = proximosFeriados(f, 8);
+  const varias = !data.isProfissional && grupo.ligado && grupo.lista.length > 1;
+
+  const juntarMunicipal = () => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(mun);
+    if (!m) return;
+    const md = `${m[2]}-${m[3]}`;
+    if (!f.municipal.includes(md)) mudar({ municipal: [...f.municipal, md].sort() });
+    setMun('');
+  };
+  const alternarAberto = ds => mudar({ abertos: f.abertos.includes(ds) ? f.abertos.filter(x => x !== ds) : [...f.abertos, ds] });
+
+  const guardar = async () => {
+    setAGravar(true);
+    try {
+      // Os abertos que já passaram saem (não servem para nada).
+      const hoje = new Date().toISOString().slice(0, 10);
+      const limpo = { ...f, abertos: (f.abertos || []).filter(d => d >= hoje) };
+      if (varias) {
+        const { error } = await supabase.rpc('guardar_feriados_do_grupo', { p_feriados: limpo });
+        if (error) {
+          if (/guardar_feriados_do_grupo|function|schema cache/i.test(error.message || '')) await dataService.updateBusiness({ feriados: limpo });
+          else throw new Error(error.message);
+        }
+      }
+      await dataService.updateBusiness({ feriados: limpo });
+      setMexido(false);
+      toast.success('Feriados guardados', limpo.fechar
+        ? `Nos feriados o site de marcações não mostra horas${varias ? ', em todas as casas' : ''}.`
+        : 'Os feriados ficam abertos para marcações, como um dia normal.');
+    } catch (e) {
+      toast.error('Não ficou gravado', (e && e.message) || 'Verifica a internet e tenta outra vez.');
+    } finally { setAGravar(false); }
+  };
+
+  return (
+    <Card className="card-pad mt-24">
+      <div className="fw-600" style={{ fontSize: 17, marginBottom: 4 }}>Feriados</div>
+      <div className="text-sec" style={{ fontSize: 14, lineHeight: 1.5, marginBottom: 14 }}>
+        Fechado nos feriados, o site de marcações não mostra horas nesses dias. Tu continuas a poder marcar à mão na agenda.
+      </div>
+      <label className="flex items-center gap-8" style={{ fontSize: 15, fontWeight: 600, marginBottom: 10 }}>
+        <input type="checkbox" checked={!!f.fechar} onChange={e => mudar({ fechar: e.target.checked })} /> Fechar nos feriados nacionais
+      </label>
+      {f.fechar && <>
+        <label className="flex items-center gap-8 text-sm" style={{ marginBottom: 14 }}>
+          <input type="checkbox" checked={!!f.carnaval} onChange={e => mudar({ carnaval: e.target.checked })} /> Também no Carnaval
+        </label>
+        <div style={{ marginBottom: 14 }}>
+          <div className="text-sm fw-600" style={{ marginBottom: 6 }}>Feriado municipal</div>
+          <div className="flex items-center gap-8" style={{ flexWrap: 'wrap' }}>
+            {f.municipal.map(md => (
+              <span key={md} className="badge badge-default" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                {new Date(`2000-${md}T12:00:00`).toLocaleDateString('pt-PT', { day: 'numeric', month: 'long' })}
+                <button onClick={() => mudar({ municipal: f.municipal.filter(x => x !== md) })} aria-label="Tirar" style={{ background: 'none', border: 0, cursor: 'pointer', display: 'flex', padding: 0, color: 'inherit' }}><X size={12} /></button>
+              </span>
+            ))}
+            <input className="input" type="date" value={mun} onChange={e => setMun(e.target.value)} style={{ width: 160 }} aria-label="Dia do feriado municipal" />
+            <Button variant="ghost" size="sm" onClick={juntarMunicipal} disabled={!mun}><Plus size={13} /> Juntar</Button>
+          </div>
+          <div className="text-xs text-sec" style={{ marginTop: 4 }}>Só conta o dia e o mês: repete-se todos os anos.</div>
+        </div>
+        <div className="text-sm fw-600" style={{ marginBottom: 6 }}>Próximos feriados</div>
+        <div style={{ display: 'flex', flexDirection: 'column' }}>
+          {proximos.map(({ data: ds, nome }) => {
+            const abre = f.abertos.includes(ds);
+            return (
+              <div key={ds} className="flex items-center" style={{ justifyContent: 'space-between', gap: 10, padding: '9px 0', borderTop: '1px solid var(--border)' }}>
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ fontSize: 14.5, fontWeight: 600 }}>{nome}</div>
+                  <div className="text-xs text-sec" style={{ textTransform: 'capitalize' }}>{fmtDia(ds)}</div>
+                </div>
+                <label className="flex items-center gap-8 text-sm" style={{ whiteSpace: 'nowrap' }}>
+                  <input type="checkbox" checked={abre} onChange={() => alternarAberto(ds)} /> Abro neste
+                </label>
+              </div>
+            );
+          })}
+        </div>
+      </>}
+      {varias && <div className="text-xs text-sec" style={{ marginTop: 12 }}>Fica igual em todas as casas.</div>}
+      <div className="mt-24"><Button variant="primary" onClick={guardar} disabled={aGravar || !mexido}><Clock size={16} /> {aGravar ? 'A guardar…' : mexido ? 'Guardar feriados' : 'Guardado'}</Button></div>
+    </Card>
   );
 }

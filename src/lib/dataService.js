@@ -426,6 +426,8 @@ function bizFromRow(row) {
     rating: s.rating || 0, reviewCount: s.reviewCount || 0,
     coords: s.coords || {}, amenities: s.amenities || [],
     social: s.social || {}, openingHours: s.openingHours || [],
+    // 30/11/2026: fechar nos feriados (Horário › Feriados). Ver lib/feriados.js.
+    feriados: s.feriados && typeof s.feriados === 'object' ? s.feriados : null,
     config: s.config || _defaultConfig(),
     // O cartao de fidelidade: uma so verdade, a mesma que o site do cliente le.
     loyalty: s.loyalty || {},

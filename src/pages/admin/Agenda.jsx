@@ -32,6 +32,7 @@ import { useConfirmar } from '@/components/ui/Confirmar';
 import { fazOServico } from '@/lib/quemFaz';
 import MaisServicos from '@/components/admin/MaisServicos';
 import { useGrupo, mudarDeNegocio, useCoresDasCasas } from '@/lib/grupo';
+import { fechadoPorFeriado } from '@/lib/feriados';
 import { supabase } from '@/lib/supabase';
 
 function toMin(t) { const [h, m] = t.split(':').map(Number); return h * 60 + m; }
@@ -595,7 +596,14 @@ export default function Agenda() {
             </Button>
           </div>
         </div>
-        <h2 className="ag-date">{mode === 'grid' ? tituloDaVista : formatDate(date)}</h2>
+        <h2 className="ag-date">{mode === 'grid' ? tituloDaVista : formatDate(date)}
+          {/* 30/11/2026: feriado com a casa fechada — o site não mostra horas, aqui pode-se marcar à mão. */}
+          {vista === 'dia' && fechadoPorFeriado(date, data.business?.feriados) && (
+            <span title="O site de marcações não mostra horas neste dia. Aqui podes marcar à mão." style={{ display: 'inline-block', marginLeft: 10, fontSize: 13, fontWeight: 700, padding: '3px 9px', borderRadius: 999, background: 'var(--surface-2, #F3EFE6)', color: 'var(--text-sec)', verticalAlign: 'middle' }}>
+              Feriado · {fechadoPorFeriado(date, data.business?.feriados)} · fechado online
+            </span>
+          )}
+        </h2>
         <div className="ag-tb-right">
           {/* Eram "Dia / Semana / Mes", com dois botoes que so diziam "em breve".
               Um botao que nao faz nada e pior do que nao existir — sobretudo
