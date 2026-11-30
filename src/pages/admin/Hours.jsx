@@ -8,7 +8,7 @@ import dataService from '@/lib/dataService';
 import { useToast } from '@/components/ui/ToastContext';
 import { proximosFeriados } from '@/lib/feriados';
 import { useGrupo } from '@/lib/grupo';
-import { supabase } from '@/lib/supabase';
+import { guardarFeriados } from '@/lib/guardarFeriados';
 
 const DAYS = ['monday','tuesday','wednesday','thursday','friday','saturday','sunday'];
 const DAY_LABELS = { monday:'Segunda', tuesday:'Terça', wednesday:'Quarta', thursday:'Quinta', friday:'Sexta', saturday:'Sábado', sunday:'Domingo' };
@@ -150,17 +150,7 @@ function Feriados() {
   const guardar = async () => {
     setAGravar(true);
     try {
-      // Os abertos que já passaram saem (não servem para nada).
-      const hoje = new Date().toISOString().slice(0, 10);
-      const limpo = { ...f, abertos: (f.abertos || []).filter(d => d >= hoje) };
-      if (varias) {
-        const { error } = await supabase.rpc('guardar_feriados_do_grupo', { p_feriados: limpo });
-        if (error) {
-          if (/guardar_feriados_do_grupo|function|schema cache/i.test(error.message || '')) await dataService.updateBusiness({ feriados: limpo });
-          else throw new Error(error.message);
-        }
-      }
-      await dataService.updateBusiness({ feriados: limpo });
+      const limpo = await guardarFeriados(f, { varias });
       setMexido(false);
       toast.success('Feriados guardados', limpo.fechar
         ? `Nos feriados o site de marcações não mostra horas${varias ? ', em todas as casas' : ''}.`

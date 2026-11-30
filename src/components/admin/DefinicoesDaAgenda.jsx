@@ -5,6 +5,9 @@ import dataService from '@/lib/dataService';
 import { useToast } from '@/components/ui/ToastContext';
 import Ajuda from '@/components/admin/Ajuda';
 import Toggle from '@/components/admin/Toggle';
+import { useGrupo } from '@/lib/grupo';
+import { guardarFeriados } from '@/lib/guardarFeriados';
+import { proximosFeriados } from '@/lib/feriados';
 
 /*
  * AS DEFINIÇÕES DA AGENDA (15/10/2026).
@@ -94,7 +97,54 @@ export function FormDefinicoesAgenda({ cfg, onGuardar }) {
           </select>
         </div>
       ))}
+
+      <TrabalhaNosFeriados />
     </div>
+  );
+}
+
+/*
+ * TRABALHAS NOS FERIADOS? (30/11/2026, pedido do Diogo: perguntar nas
+ * definições da agenda, no telemóvel). É o mesmo que Horário › Feriados:
+ * «não» fecha o site de marcações nos feriados nacionais (em todas as casas
+ * da marca). O Carnaval, o municipal e as exceções ficam no Horário.
+ */
+function TrabalhaNosFeriados() {
+  const data = useStore();
+  const toast = useToast();
+  const grupo = useGrupo();
+  const [aGravar, setAGravar] = useState(false);
+  if (data.isProfissional) return null;
+  const f = data.business?.feriados || {};
+  const trabalha = f.fechar !== true;
+  const varias = grupo.ligado && grupo.lista.length > 1;
+  const prox = proximosFeriados(f, 1)[0];
+  const mudar = async sim => {
+    setAGravar(true);
+    try {
+      await guardarFeriados({ ...f, fechar: !sim }, { varias });
+      toast.success('Guardado', sim ? 'Nos feriados os clientes marcam como num dia normal.' : `Nos feriados o site não mostra horas${varias ? ', em todas as casas' : ''}.`);
+    } catch (e) { toast.error('Não foi possível guardar', e.message); }
+    finally { setAGravar(false); }
+  };
+  return (
+    <>
+      <div className="prod-sec">Feriados <Ajuda titulo="Trabalhas nos feriados?" texto={<>
+        <p>Se não trabalhas, nos feriados nacionais (Natal, 1 de dezembro, Páscoa…) o site de marcações não mostra horas a ninguém. Tu continuas a poder marcar à mão.</p>
+        <p>O Carnaval, o feriado da tua terra e os feriados em que abres excecionalmente escolhem-se em Horário › Feriados.</p>
+      </>} /></div>
+      <div className="nt-row">
+        <span className="nt-txt"><b>Trabalhas nos feriados?</b>{prox && <span>Próximo: {prox.nome}, {new Date(prox.data + 'T12:00:00').toLocaleDateString('pt-PT', { day: 'numeric', month: 'long' })}</span>}</span>
+        <div className="tipo-opcoes duas" role="radiogroup" aria-label="Trabalhas nos feriados?" style={{ maxWidth: 200, margin: 0 }}>
+          {[[true, 'Sim'], [false, 'Não']].map(([v, l]) => (
+            <button key={l} type="button" role="radio" aria-checked={trabalha === v} disabled={aGravar}
+              className={`tipo-opcao ${trabalha === v ? 'on' : ''}`} onClick={() => trabalha !== v && mudar(v)}>
+              <span className="tipo-opcao-t">{l}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </>
   );
 }
 
