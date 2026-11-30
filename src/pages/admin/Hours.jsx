@@ -129,11 +129,15 @@ function Feriados() {
   const toast = useToast();
   const grupo = useGrupo();
   const atual = data.business?.feriados || {};
-  const [f, setF] = useState(() => ({ fechar: false, carnaval: false, municipal: [], abertos: [], ...atual }));
+  const [f, setF] = useState(() => ({ fechar: false, carnaval: false, municipal: [], abertos: [], fechados: [], ...atual }));
+  const [novoFechado, setNovoFechado] = useState('');
   const [mexido, setMexido] = useState(false);
   const [aGravar, setAGravar] = useState(false);
   const [mun, setMun] = useState('');
-  useEffect(() => { if (!mexido) setF({ fechar: false, carnaval: false, municipal: [], abertos: [], ...(data.business?.feriados || {}) }); /* eslint-disable-next-line */ }, [data.business?.feriados]);
+  useEffect(() => { if (!mexido) setF({ fechar: false, carnaval: false, municipal: [], abertos: [], fechados: [], ...(data.business?.feriados || {}) }); /* eslint-disable-next-line */ }, [data.business?.feriados]);
+  const hojeStr = new Date().toISOString().slice(0, 10);
+  const fechadosFuturos = (f.fechados || []).filter(d => d >= hojeStr).sort();
+  const juntarFechado = () => { if (novoFechado && !f.fechados.includes(novoFechado)) mudar({ fechados: [...f.fechados, novoFechado].sort() }); setNovoFechado(''); };
   const mudar = campos => { setMexido(true); setF(x => ({ ...x, ...campos })); };
   const proximos = proximosFeriados(f, 8);
   const varias = !data.isProfissional && grupo.ligado && grupo.lista.length > 1;
@@ -205,6 +209,22 @@ function Feriados() {
           })}
         </div>
       </>}
+      <div style={{ marginTop: 20, paddingTop: 16, borderTop: '1px solid var(--border)' }}>
+        <div className="fw-600" style={{ fontSize: 15.5, marginBottom: 4 }}>Dias fechados</div>
+        <div className="text-sec" style={{ fontSize: 14, lineHeight: 1.5, marginBottom: 10 }}>
+          Dias em que a casa fecha e que não são feriados (24 de dezembro, uma formação). Também se fecha na agenda, com «Fechar este dia».
+        </div>
+        {fechadosFuturos.map(ds => (
+          <div key={ds} className="flex items-center" style={{ justifyContent: 'space-between', gap: 10, padding: '8px 0', borderTop: '1px solid var(--border)' }}>
+            <span style={{ fontSize: 14.5, fontWeight: 600, textTransform: 'capitalize' }}>{fmtDia(ds)}</span>
+            <Button variant="ghost" size="sm" onClick={() => mudar({ fechados: f.fechados.filter(x => x !== ds) })}>Reabrir</Button>
+          </div>
+        ))}
+        <div className="flex items-center gap-8" style={{ flexWrap: 'wrap', marginTop: 6 }}>
+          <input className="input" type="date" min={hojeStr} value={novoFechado} onChange={e => setNovoFechado(e.target.value)} style={{ width: 170 }} aria-label="Dia a fechar" />
+          <Button variant="ghost" size="sm" onClick={juntarFechado} disabled={!novoFechado}><Plus size={13} /> Fechar este dia</Button>
+        </div>
+      </div>
       {varias && <div className="text-xs text-sec" style={{ marginTop: 12 }}>Fica igual em todas as casas.</div>}
       <div className="mt-24"><Button variant="primary" onClick={guardar} disabled={aGravar || !mexido}><Clock size={16} /> {aGravar ? 'A guardar…' : mexido ? 'Guardar feriados' : 'Guardado'}</Button></div>
     </Card>

@@ -33,6 +33,7 @@ import { fazOServico } from '@/lib/quemFaz';
 import MaisServicos from '@/components/admin/MaisServicos';
 import { useGrupo, mudarDeNegocio, useCoresDasCasas } from '@/lib/grupo';
 import { fechadoPorFeriado } from '@/lib/feriados';
+import { guardarFeriados } from '@/lib/guardarFeriados';
 import { supabase } from '@/lib/supabase';
 
 function toMin(t) { const [h, m] = t.split(':').map(Number); return h * 60 + m; }
@@ -239,6 +240,31 @@ export default function Agenda() {
     });
     return () => { vivo = false; };
   }, [grupoLigado, diasDaVista, vista, date, recarregarOutras, coresCasas]);
+  /*
+   * FECHAR ESTE DIA (30/11/2026, pedido do Diogo). Fecha a casa toda num dia
+   * que não é feriado (24 de dezembro, uma formação): o site deixa de mostrar
+   * horas. As marcações que já lá estão ficam — avisa-se quantas são.
+   * Grava em settings.feriados.fechados (em todas as casas da marca).
+   */
+  const [aFecharDia, setAFecharDia] = useState(false);
+  const feriadosCfg = data.business?.feriados || {};
+  const diaFechadoAMao = (feriadosCfg.fechados || []).includes(date);
+  const alternarDiaFechado = async () => {
+    const varias = !data.isProfissional && grupo.ligado && grupo.lista.length > 1;
+    const fechados = feriadosCfg.fechados || [];
+    if (!diaFechadoAMao) {
+      const jaMarcadas = data.appointments.filter(a => a.date === date && a.status !== 'cancelled' && !a.blocked).length;
+      const quando = new Date(date + 'T12:00:00').toLocaleDateString('pt-PT', { weekday: 'long', day: 'numeric', month: 'long' });
+      const aviso = `Fechar ${quando}${varias ? ' em todas as casas' : ''}?\n\nO site deixa de mostrar horas neste dia.`
+        + (jaMarcadas ? `\n\nAtenção: já tens ${jaMarcadas} ${jaMarcadas === 1 ? 'marcação' : 'marcações'} neste dia. Não são desmarcadas — avisa esses clientes.` : '');
+      if (!window.confirm(aviso)) return;
+    }
+    setAFecharDia(true);
+    try {
+      await guardarFeriados({ ...feriadosCfg, fechados: diaFechadoAMao ? fechados.filter(d => d !== date) : [...fechados, date].sort() }, { varias });
+      toast.success(diaFechadoAMao ? 'Dia reaberto' : 'Dia fechado', diaFechadoAMao ? 'Os clientes voltam a ver horas neste dia.' : 'O site já não mostra horas neste dia. Tu continuas a poder marcar à mão.');
+    } catch (e) { falhou(e); } finally { setAFecharDia(false); }
+  };
   const abrirBloco = a => {
     if (a.outraCasa) { setOutraSel({ ...a, novoInicio: a.startTime, novoFim: a.endTime }); return; }
     setSelected(a.id);
@@ -594,13 +620,19 @@ export default function Agenda() {
               title={blockMode ? 'A seguir, toca numa hora para a bloquear' : 'Bloquear horas (almoço, folga, formação)'}>
               <Clock size={15} /> {blockMode ? 'A bloquear — toca numa hora' : 'Bloquear tempo'}
             </Button>
+            {vista === 'dia' && !data.isProfissional && (
+              <Button size="sm" variant="secondary" onClick={alternarDiaFechado} disabled={aFecharDia}
+                title={diaFechadoAMao ? 'Volta a abrir este dia para marcações no site' : 'O site deixa de mostrar horas neste dia (todos os profissionais)'}>
+                <Lock size={15} /> {aFecharDia ? 'A gravar…' : diaFechadoAMao ? 'Reabrir este dia' : 'Fechar este dia'}
+              </Button>
+            )}
           </div>
         </div>
         <h2 className="ag-date">{mode === 'grid' ? tituloDaVista : formatDate(date)}
           {/* 30/11/2026: feriado com a casa fechada — o site não mostra horas, aqui pode-se marcar à mão. */}
           {vista === 'dia' && fechadoPorFeriado(date, data.business?.feriados) && (
             <span title="O site de marcações não mostra horas neste dia. Aqui podes marcar à mão." style={{ display: 'inline-block', marginLeft: 10, fontSize: 13, fontWeight: 700, padding: '3px 9px', borderRadius: 999, background: 'var(--surface-2, #F3EFE6)', color: 'var(--text-sec)', verticalAlign: 'middle' }}>
-              Feriado · {fechadoPorFeriado(date, data.business?.feriados)} · fechado online
+              {fechadoPorFeriado(date, data.business?.feriados) === 'Fechado' ? 'Dia fechado · sem marcações online' : `Feriado · ${fechadoPorFeriado(date, data.business?.feriados)} · fechado online`}
             </span>
           )}
         </h2>

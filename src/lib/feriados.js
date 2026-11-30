@@ -9,6 +9,7 @@
  *     carnaval:  false,             // também no Carnaval (não é obrigatório)
  *     municipal: ['06-24'],         // o feriado do concelho (dia-mês)
  *     abertos:   ['2026-12-08'],    // feriados em que abre na mesma
+ *     fechados:  ['2026-12-24'],    // dias fechados à mão (não são feriados)
  *   }
  * Nesses dias o site de marcações não mostra horas. O dono continua a poder
  * marcar à mão no painel (pode abrir num feriado para um cliente).
@@ -58,12 +59,19 @@ export function feriadoEm(dateStr, cfg) {
   return null
 }
 
-/** Fechado para marcações nesse dia por ser feriado? Devolve o nome, ou null. */
+/**
+ * Fechado para marcações nesse dia? Devolve o motivo («Natal», «Fechado»), ou null.
+ * Dois casos: um dia fechado à mão («Fechar este dia» na agenda, cfg.fechados,
+ * 30/11/2026) — conta sempre; e um feriado com «fechar nos feriados» ligado.
+ */
 export function fechadoPorFeriado(dateStr, cfg) {
-  if (!cfg || cfg.fechar !== true) return null
+  if (!cfg) return null
+  if ((cfg.fechados || []).includes(dateStr)) return 'Fechado'
+  if (cfg.fechar !== true) return null
   if ((cfg.abertos || []).includes(dateStr)) return null
   return feriadoEm(dateStr, cfg)
 }
+export const fechadoNoDia = fechadoPorFeriado
 
 /** Os próximos feriados a partir de hoje (para o ecrã do Horário). */
 export function proximosFeriados(cfg, n = 8, desde = new Date()) {
