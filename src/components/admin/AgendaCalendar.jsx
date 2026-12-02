@@ -12,6 +12,12 @@ import { n as nicho } from '@/lib/nicho';
  * marca de hora em hora ve linhas de hora em hora, e nao 48 linhas de meia
  * hora quase todas vazias. A altura acompanha o passo para os pixels por
  * minuto nao mudarem: um corte de 45 min ocupa sempre o mesmo espaco.
+ *
+ * 02/12/2026: as linhas e as horas da esquerda tinham 48 px fixos no CSS e
+ * as marcacoes usavam SLOT_H. Com passo de 45 min (RastaVillage) a marcacao
+ * das 11:30 aparecia na linha das 12:15 e a das 15:30 na das 18:15, desde
+ * 01/10. A altura das linhas vem agora daqui, sempre a mesma que a das
+ * marcacoes.
  */
 const ALTURA_POR_30 = 48;
 function grelhaDe(business, dateStr) {
@@ -108,7 +114,7 @@ export default function AgendaCalendar({ date, appts, professionals, services, c
       <div className="ag-body">
         <div className="ag-timecol">
           {times.map((t, i) => (
-            <div className="ag-timecell" key={i}>{t}</div>
+            <div className="ag-timecell" key={i} style={{ height: SLOT_H }}>{t}</div>
           ))}
         </div>
         <div className="ag-cols">
@@ -130,6 +136,7 @@ export default function AgendaCalendar({ date, appts, professionals, services, c
                     <div
                       key={i}
                       data-hora={t}
+                      style={{ height: SLOT_H }}
                       className={`ag-slotline ${fora ? 'fora' : blockMode ? 'blockable' : (onNovaNaHora ? 'livre' : '')}`}
                       title={fora ? undefined : blockMode ? `Bloquear ${t}` : (onNovaNaHora ? `Nova marcação às ${t}` : undefined)}
                       onClick={fora ? undefined : blockMode ? () => onBlock(p.id, t, '', undefined, c.date) : (onNovaNaHora ? () => onNovaNaHora(p.id, t, c.date) : undefined)}

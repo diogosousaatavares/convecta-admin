@@ -48,6 +48,7 @@ function BarraAutoConfirmar() {
  */
 
 // Ver AgendaCalendar: a grelha e a altura seguem Definicoes -> Agenda.
+// 02/12/2026: as linhas tinham 64 px fixos no CSS; agora usam SLOT_H, como as marcacoes.
 const ALTURA_POR_30 = 64;
 function grelhaDe(business, dateStr) {
   const { modo, passo } = agendaDaBarbearia(business, dateStr);
@@ -298,7 +299,7 @@ export default function AgendaTelemovel({
 
               <div className="agm-grelha-corpo">
                 <div className="agm-horas">
-                  {horas.map(h => <div className="agm-hora" key={h}><span>{h}</span></div>)}
+                  {horas.map(h => <div className="agm-hora" key={h} style={{ height: SLOT_H }}><span>{h}</span></div>)}
                 </div>
 
                 <div className="agm-coluna">
@@ -306,6 +307,7 @@ export default function AgendaTelemovel({
                     <div
                       key={i}
                       className={`agm-linha ${blockMode ? 'bloqueavel' : (onNovaNaHora ? 'livre' : '')}`}
+                      style={{ height: SLOT_H }}
                       onClick={blockMode ? () => onBlock(pro.id, h) : (onNovaNaHora ? () => onNovaNaHora(pro.id, h) : undefined)}
                     />
                   ))}
