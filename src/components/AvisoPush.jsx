@@ -103,8 +103,8 @@ export default function AvisoPush({ businessId, userId, papel, texto, comTeste =
       <button type="button" className="aviso-push aviso-push-preto"
         onClick={() => window.dispatchEvent(new Event('convecta-guardar-ecra'))}>
         <span className="aviso-push-txt">
-          <b>Guarda no ecrã principal</b>
-          <span>Sem isto o iPhone não toca.</span>
+          <b>{papel === 'admin' ? 'Não estás a receber avisos neste iPhone' : 'Guarda no ecrã principal'}</b>
+          <span>{papel === 'admin' ? 'Toca aqui e guarda a app no ecrã principal (1 minuto). Sem isto o iPhone não toca — os avisos chegam só por email.' : 'Sem isto o iPhone não toca.'}</span>
         </span>
         <Smartphone size={22} className="aviso-push-seta" />
       </button>
@@ -112,7 +112,7 @@ export default function AvisoPush({ businessId, userId, papel, texto, comTeste =
   }
 
   return (
-    <div className="aviso-push">
+    <div className="aviso-push" style={papel === 'admin' && !texto ? { borderColor: 'rgba(220,38,38,.55)', background: 'rgba(220,38,38,.07)' } : undefined}>
       <span className="aviso-push-ico">
         {recusado ? <BellOff size={19} /> : <Bell size={19} />}
       </span>
@@ -125,15 +125,17 @@ export default function AvisoPush({ businessId, userId, papel, texto, comTeste =
           </>
         ) : (
           <>
-            <b>{texto?.titulo || 'Ligue as notificações'}</b>
-            <span>{texto?.corpo || 'Assim que entrar uma marcação, recebe um aviso no telemóvel. Sem isto, só a vê quando abrir o painel.'}</span>
+            {/* 02/12/2026: «Ligue as notificações» era fácil de ignorar — a
+                Dulce passou meses sem nenhuma. Diz-se o que se está a perder. */}
+            <b>{texto?.titulo || (papel === 'admin' ? 'Não estás a receber avisos neste aparelho' : 'Ligue as notificações')}</b>
+            <span>{texto?.corpo || (papel === 'admin' ? 'Marcações novas e cancelamentos chegam só por email. Liga as notificações para seres avisada na hora, neste telemóvel.' : 'Assim que entrar uma marcação, recebe um aviso no telemóvel. Sem isto, só a vê quando abrir o painel.')}</span>
             {erro && <span className="aviso-push-erro">{erro}</span>}
           </>
         )}
       </div>
       {!recusado && (
         <button type="button" className="aviso-push-btn" onClick={ligar} disabled={aPedir}>
-          {aPedir ? 'A ligar…' : 'Ligar'}
+          {aPedir ? 'A ligar…' : (papel === 'admin' ? 'Ligar agora' : 'Ligar')}
         </button>
       )}
     </div>
