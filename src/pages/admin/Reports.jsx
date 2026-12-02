@@ -55,7 +55,8 @@ export default function Reports() {
   const totalRevenue = getTotalRevenue(data, faixa);
   const ticketMedio = ticketMedioFn(data, faixa);
   const newCustomers = data.customers.filter(c => (c.joinedAt || '') >= range.startStr && (c.joinedAt || '') <= range.endStr).length;
-  const noShowRate = apptsInRange.length ? (apptsInRange.filter(a => a.status === 'cancelled').length / apptsInRange.length) * 100 : 0;
+  // 02/12/2026: faltas são «não compareceu» (no_show), não canceladas.
+  const noShowRate = apptsInRange.length ? (apptsInRange.filter(a => a.status === 'no_show').length / apptsInRange.length) * 100 : 0;
 
   // Receita por dia
   const byDay = useMemo(() => {

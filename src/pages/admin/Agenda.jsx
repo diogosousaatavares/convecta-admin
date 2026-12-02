@@ -46,6 +46,7 @@ function rotuloEstado(a) {
   if (a.aguardaPagamento && (a.status === 'pending' || a.status === 'confirmed')) return 'À espera do pagamento';
   if (a.status === 'confirmed') return 'Confirmada';
   if (a.status === 'completed') return 'Concluída';
+  if (a.status === 'no_show') return 'Não compareceu';
   if (a.status === 'cancelled') {
     if (a.cancelledBy === 'cliente') return 'Cancelada pelo cliente';
     if (a.cancelledBy === 'sem_pagamento') return 'Não pagou a tempo';
@@ -344,6 +345,20 @@ export default function Agenda() {
   const [reagendar, setReagendar] = useState(null);
   const [novaHora, setNovaHora] = useState({ dia: '', hora: '', motivo: '' });
   const [aReagendar, setAReagendar] = useState(false);
+  const agoraLocal = () => { const d = new Date(); const p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
+  const marcarFalta = async (a) => {
+    const cli = data.customers.find(c => c.id === a.customerId);
+    if (!window.confirm(`${cli?.name || 'O cliente'} não compareceu?\n\nFica a contar nas faltas dele e ele recebe um aviso na app.`)) return;
+    try {
+      await dataService.marcarFalta(a.id);
+      const faltas = data.appointments.filter(x => x.customerId === a.customerId && x.status === 'no_show').length;
+      toast.success('Marcada como falta', `${cli?.name || 'O cliente'} tem ${faltas} ${faltas === 1 ? 'falta' : 'faltas'}. Foi avisado na app.`);
+      setSelected(null);
+    } catch (e) { falhou(e); }
+  };
+  const desfazerFalta = async (a) => {
+    try { await dataService.desfazerFalta(a.id); toast.success('Corrigido', 'A marcação voltou a confirmada.'); setSelected(null); } catch (e) { falhou(e); }
+  };
   const pedirReagendar = (a) => {
     setReagendar(a);
     setNovaHora({ dia: a.date, hora: a.startTime, motivo: '' });
@@ -873,7 +888,12 @@ export default function Agenda() {
                   {/* 23/10/2026: depois de cobrada também se corrige — método, valor — e se reagenda (a hora errada). */}
                   {selAppt.status === 'completed' && selAppt.payment && <Button size="sm" variant="secondary" onClick={() => { setSelected(null); setCorrigir(selAppt.id); }}>Houve algum erro?</Button>}
                   {selAppt.status !== 'cancelled' && !selAppt.blocked && <Button size="sm" variant="secondary" onClick={() => pedirReagendar(selAppt)}>Reagendar</Button>}
-                  {selAppt.status !== 'cancelled' && selAppt.status !== 'completed' && <Button size="sm" variant="danger" onClick={() => askCancel(selAppt)}>Cancelar</Button>}
+                  {/* 02/12/2026: não compareceu — depois da hora de início; conta nas faltas e avisa o cliente. */}
+                  {['pending', 'confirmed'].includes(selAppt.status) && !selAppt.blocked && selAppt.customerId && `${selAppt.date}T${selAppt.startTime}` <= agoraLocal() && (
+                    <Button size="sm" variant="danger" onClick={() => marcarFalta(selAppt)}>Não compareceu</Button>
+                  )}
+                  {selAppt.status === 'no_show' && <Button size="sm" variant="secondary" onClick={() => desfazerFalta(selAppt)}>Afinal veio</Button>}
+                  {selAppt.status !== 'cancelled' && selAppt.status !== 'completed' && selAppt.status !== 'no_show' && <Button size="sm" variant="danger" onClick={() => askCancel(selAppt)}>Cancelar</Button>}
                 </div>}
               </>
             )}

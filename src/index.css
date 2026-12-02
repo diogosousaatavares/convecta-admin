@@ -329,6 +329,8 @@ input, textarea, select { font-family: inherit; }
 .ag-block.confirmed { background: rgba(var(--gold-rgb),0.18); border-color: rgba(var(--gold-rgb),0.5); }
 .ag-block.pending { background: rgba(245,158,11,0.15); border-color: rgba(245,158,11,0.45); }
 .ag-block.completed { background: rgba(34,197,94,0.15); border-color: rgba(34,197,94,0.45); }
+/* 02/12/2026: não compareceu — vermelho riscado, para se ver de relance */
+.ag-block.no_show { background: rgba(220,38,38,0.12); border-color: rgba(220,38,38,0.5); text-decoration: line-through; text-decoration-color: rgba(220,38,38,0.6); }
 .ag-block.blocked { background: #2A2A2A; border-color: #3A3A3A; color: #8A8272; }
 .ag-b-time { font-size: 10.5px; font-weight: 700; opacity: 0.8; }
 .ag-b-name { font-weight: 600; font-size: 12px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -2300,6 +2302,9 @@ html.theme-light .page-info-popover { box-shadow: 0 8px 28px rgba(0, 0, 0, 0.12)
 }
 
 .agm-bloco.concluida  { background: rgba(34, 197, 94, 0.12);  border-color: rgba(34, 197, 94, 0.45); }
+.agm-bloco.falta { background: rgba(220, 38, 38, 0.10); border-color: rgba(220, 38, 38, 0.5); text-decoration: line-through; }
+.agm-bloco.falta .agm-bloco-barra { background: #DC2626; }
+.agm-bloco.falta .agm-bloco-ico { color: #DC2626; }
 .agm-bloco.concluida  .agm-bloco-barra { background: #22C55E; }
 .agm-bloco.concluida  .agm-bloco-ico { color: #22C55E; }
 .agm-bloco.confirmada { background: rgba(59, 130, 246, 0.13); border-color: rgba(59, 130, 246, 0.5); }

@@ -1680,6 +1680,41 @@ const dataService = {
 
     notify(); return a;
   },
+  /*
+   * NÃO COMPARECEU (02/12/2026, pedido do Diogo). Não é cancelar: o cliente
+   * tinha a hora e não veio. Fica com estado próprio (no_show) — conta nas
+   * faltas do cliente e na taxa de faltas — e o cliente recebe o aviso.
+   * Só depois da hora de início (antes disso é cancelar ou reagendar).
+   */
+  async marcarFalta(id) {
+    const a = state.appointments.find(x => x.id === id);
+    if (!a || !canTransition(a.status, 'no_show')) return a;
+    a.status = 'no_show'; a._meta = { ...(a._meta || {}), faltaEm: new Date().toISOString() };
+    const { error } = await supabase.from('appointments').update(apptToRow(a)).eq('id', id);
+    if (error) throw traduzirErro(error);
+    if (a.customerId) {
+      enviarPush({
+        businessId: BUSINESS_ID,
+        para: 'customer',
+        userId: a.customerId,
+        titulo: '❌ Não compareceste',
+        mensagem: `Não compareceste à tua marcação${a.serviceNameSnapshot ? ` de ${a.serviceNameSnapshot}` : ''} de ${a.date.split('-').reverse().slice(0, 2).join('/')} às ${a.startTime}${state.business?.name ? ` na ${state.business.name}` : ''}. Quando não puderes vir, avisa ou desmarca na app: a hora fica livre para outra pessoa. Marca outra vez quando quiseres.`,
+        url: '/marcacoes',
+        tag: 'falta-' + id,
+        exigeAccao: true,
+      }).catch(e => console.warn('aviso de falta não enviado:', e.message));
+    }
+    notify(); return a;
+  },
+  /** Enganou-se: afinal veio. Volta a confirmada (sem avisar o cliente). */
+  async desfazerFalta(id) {
+    const a = state.appointments.find(x => x.id === id);
+    if (!a || a.status !== 'no_show') return a;
+    a.status = 'confirmed'; const { faltaEm: _f, ...resto } = a._meta || {}; a._meta = resto;
+    const { error } = await supabase.from('appointments').update(apptToRow(a)).eq('id', id);
+    if (error) throw traduzirErro(error);
+    notify(); return a;
+  },
   async deleteAppointment(id) {
     const { error } = await supabase.from('appointments').delete().eq('id', id);
     if (error) throw traduzirErro(error);

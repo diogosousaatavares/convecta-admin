@@ -64,6 +64,7 @@ const ESTADOS = {
   confirmed: { nome: 'Confirmada', cor: 'confirmada', Icone: CalendarCheck },
   completed: { nome: 'Concluída',  cor: 'concluida',  Icone: CheckCircle2 },
   blocked:   { nome: 'Bloqueado',  cor: 'bloqueado',  Icone: Lock },
+  no_show:   { nome: 'Não compareceu', cor: 'falta',   Icone: Lock },
 };
 
 /* O circulo do profissional tem cor propria, tirada do nome. E sempre a

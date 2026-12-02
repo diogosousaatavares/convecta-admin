@@ -66,6 +66,9 @@ export default function CustomerProfileModal({ customer, onClose, onEditar }) {
           <div className="cf-dado"><span><Phone size={15} /> Telemóvel</span><b>{customer.phone || '—'}</b></div>
           <div className="cf-dado"><span><Mail size={15} /> E-mail</span><b>{customer.email || '—'}</b></div>
           {customer.birthDate && <div className="cf-dado"><span><CalendarDays size={15} /> Aniversário</span><b>{formatDateShortNum(customer.birthDate)}</b></div>}
+          {/* 02/12/2026: as faltas (não compareceu) contam-se e veem-se na ficha. */}
+          {(() => { const f = data.appointments.filter(x => x.customerId === customer.id && x.status === 'no_show').length;
+            return <div className="cf-dado"><span><CalendarDays size={15} /> Faltas</span><b style={{ color: f ? 'var(--error)' : undefined }}>{f ? `${f} ${f === 1 ? 'falta' : 'faltas'}` : 'Nenhuma'}</b></div> })()}
         </div>
 
         {aApagar && (
@@ -168,5 +171,6 @@ const CSS = `
 }
 .cf-hist-linha:last-child { border-bottom: 0; }
 .cf-hist-linha.cancelled { opacity: .45; text-decoration: line-through; }
+.cf-hist-linha.no_show { color: var(--error); text-decoration: line-through; }
 .cf-hist-svc { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 `;
