@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useLocation, Link, Navigate } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Plus, Printer, RefreshCw, X, Clock, ShoppingBag, Lock, Settings, Phone } from 'lucide-react';
 import { useStore } from '@/hooks/useStore';
@@ -177,6 +177,10 @@ export default function Agenda() {
     setQuick(f => ({ ...f, usaPack: saldoPackEncaixe > 0 }));
   }, [saldoPackEncaixe]);
   const [quickError, setQuickError] = useState('');
+  // 02/12/2026: tocar várias vezes em «Criar marcação» mandava vários pedidos
+  // iguais para a mesma hora, que se bloqueavam uns aos outros na base de dados.
+  const aGravarQuickRef = useRef(false);
+  const [aGravarQuick, setAGravarQuick] = useState(false);
   const [cancelTarget, setCancelTarget] = useState(null);
   const [vendaOpen, setVendaOpen] = useState(false);
 
@@ -427,7 +431,12 @@ export default function Agenda() {
     abrirMarcacao(professionalId, startTime, dia);
   };
 
-  const submitQuick = async () => { try {
+  const submitQuick = async () => {
+    if (aGravarQuickRef.current) return;
+    aGravarQuickRef.current = true; setAGravarQuick(true);
+    try { await submitQuickUmaVez(); } finally { aGravarQuickRef.current = false; setAGravarQuick(false); }
+  };
+  const submitQuickUmaVez = async () => { try {
     setQuickError('');
     if (!quick.serviceId) {
       setQuickError('Seleciona um serviço');
@@ -1019,8 +1028,8 @@ export default function Agenda() {
           )}
           <div className="ag-detail-actions" style={{ justifyContent: 'flex-end' }}>
             <Button size="sm" variant="secondary" onClick={() => setQuickOpen(false)}>Cancelar</Button>
-            <Button size="sm" variant={avisoPassado ? 'danger' : 'primary'} onClick={submitQuick}>
-              {avisoPassado ? 'Marcar mesmo assim' : 'Criar marcação'}
+            <Button size="sm" variant={avisoPassado ? 'danger' : 'primary'} onClick={submitQuick} disabled={aGravarQuick}>
+              {aGravarQuick ? 'A gravar…' : avisoPassado ? 'Marcar mesmo assim' : 'Criar marcação'}
             </Button>
           </div>
         </div>

@@ -76,6 +76,14 @@ function traduzirErro(error) {
   if (error.code === '23503') {
     return new Error('Isto ainda está a ser usado noutro sítio — por marcações, por uma venda ou por um horário — e por isso a base de dados não deixa apagar. Desativa em vez de apagar: deixa de aparecer e o histórico fica inteiro.');
   }
+  // 02/12/2026: «canceling statement due to statement timeout» chegava ao
+  // ecrã em inglês. Quase sempre são dois pedidos iguais a lutar pela mesma hora.
+  if (error.code === '57014' || /statement timeout/i.test(error.message || '')) {
+    return new Error('A gravação demorou demasiado. Espera uns segundos e vê na agenda se ficou marcada antes de tentar outra vez.');
+  }
+  if (error.code === '40P01') {
+    return new Error('Houve duas gravações ao mesmo tempo para a mesma hora. Vê na agenda se ficou marcada antes de tentar outra vez.');
+  }
   if (error.code === '23P01') {
     return new Error('Esse horário já está ocupado com esse profissional. Escolhe outra hora.');
   }
