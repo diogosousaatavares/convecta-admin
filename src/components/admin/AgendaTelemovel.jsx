@@ -341,7 +341,8 @@ export default function AgendaTelemovel({
                         type="button"
                         key={a.id}
                         className={`agm-bloco ${est.cor}${curto ? ' curto' : ''}`}
-                        style={{ top: topo, height: alt, ...(a.usaPack && !a.blocked ? { boxShadow: 'inset 4px 0 0 var(--gold)' } : null),
+                        // 02/12/2026: o bloqueio fica por baixo das marcações (ver AgendaCalendar).
+                        style={{ top: topo, height: alt, zIndex: a.blocked ? 1 : 2, ...(a.usaPack && !a.blocked ? { boxShadow: 'inset 4px 0 0 var(--gold)' } : null),
                           ...(a.cor ? { background: `color-mix(in srgb, ${a.cor} 18%, var(--surface, #fff))`, borderColor: a.cor } : null) }}
                         onClick={() => onSelect(a)}
                       >

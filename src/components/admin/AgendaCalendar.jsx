@@ -198,7 +198,10 @@ export default function AgendaCalendar({ date, appts, professionals, services, c
                       className={`ag-block ${cls}${curto ? ' curto' : ''}`}
                       // Marcação do pack mensal: um friso dourado e a etiqueta
                       // PACK — o barbeiro sabe à primeira que não se cobra.
-                      style={{ top, height, ...(a.usaPack && !a.blocked ? { boxShadow: 'inset 4px 0 0 #C9A227' } : null),
+                      // 02/12/2026 (Dulce): um bloqueio do dia todo tapava as marcações que já lá
+                      // estavam — não se conseguia carregar nelas para as passar para outro dia.
+                      // O bloqueio fica por baixo; as marcações por cima, sempre clicáveis.
+                      style={{ top, height, ...(a.blocked ? { zIndex: 1 } : null), ...(a.usaPack && !a.blocked ? { boxShadow: 'inset 4px 0 0 #C9A227' } : null),
                         // 23/11/2026: o que está noutra casa, na cor dessa casa
                         ...(a.cor ? { background: `color-mix(in srgb, ${a.cor} 18%, var(--surface, #fff))`, borderColor: a.cor, boxShadow: `inset 4px 0 0 ${a.cor}`, color: 'var(--text)' } : null) }}
                       title={a.usaPack ? 'Pack mensal — já pago' : undefined}
