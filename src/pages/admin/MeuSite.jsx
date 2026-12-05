@@ -863,6 +863,8 @@ export function DesignTab({biz,onGuardado,demo=false,soPrevia=false}){
 
   useEffect(()=>{
     for(const f of new Set([tema.fonts.heading,tema.fonts.body]))carregarFonteGoogle(f)
+    // As vizinhas já ficam carregadas: com as setas, a troca é instantânea.
+    for(const k of ['heading','body']){const i=FONTES.indexOf(tema.fonts[k]);if(i<0)continue;for(const d of [-1,1])carregarFonteGoogle(FONTES[(i+d+FONTES.length)%FONTES.length])}
   },[tema.fonts.heading,tema.fonts.body])
 
   const guardadoTema=settingsAtuais?normalizarTema(settingsAtuais.theme):null
@@ -951,6 +953,8 @@ export function DesignTab({biz,onGuardado,demo=false,soPrevia=false}){
     // escuro, como o cartao do pack.
     setTema(t=>({...t,colors:{...t.colors,...g.cores},elementos:{},pecas:{},background:{...t.background,ativo:true,tipo:'gradiente',gradiente:id}}));setSucesso(false)}
   const fonte=(k,v)=>{setTema(t=>({...t,fonts:{...t.fonts,[k]:v}}));setSucesso(false)}
+  // 05/12/2026: ▲ ▼ ao lado da letra — passa à anterior/seguinte sem abrir a lista.
+  const passoFonte=(k,d)=>{const L=FONTES.length,i=FONTES.indexOf(tema.fonts[k]);fonte(k,FONTES[(((i<0?0:i+d))%L+L)%L])}
   const raiz=(k,v)=>{setTema(t=>({...t,[k]:v}));setSucesso(false)}
   const inf=(k,v)=>{setInfo(i=>({...i,[k]:v}));setSucesso(false)}
 
@@ -1181,15 +1185,15 @@ export function DesignTab({biz,onGuardado,demo=false,soPrevia=false}){
             <div style={{display:'grid',gridTemplateColumns:telemovel?'1fr':'1fr 1fr',gap:16,marginBottom:18}}>
               <div>
                 <Lbl>Letra dos títulos</Lbl>
-                <Sel value={tema.fonts.heading} onChange={e=>fonte('heading',e.target.value)}>
+                <div style={{display:'flex',gap:6,alignItems:'stretch'}}><Sel value={tema.fonts.heading} onChange={e=>fonte('heading',e.target.value)} style={{flex:1,minWidth:0,fontFamily:`'${tema.fonts.heading}', sans-serif`,fontSize:15}}>
                   {GRUPOS_FONTES.map(g=><optgroup key={g.grupo} label={g.grupo}>{g.fontes.map(([f])=><option key={f} value={f} style={{background:W2}}>{f}</option>)}</optgroup>)}{!FONTES.includes(tema.fonts.heading)&&<option value={tema.fonts.heading}>{tema.fonts.heading}</option>}
-                </Sel>
+                </Sel><div style={{display:'flex',flexDirection:'column',gap:2}}><button type="button" title="Letra anterior" aria-label="Letra anterior" onClick={()=>passoFonte('heading',-1)} style={{flex:1,width:38,border:`1px solid ${BD}`,borderRadius:7,background:W,cursor:'pointer',fontSize:11,lineHeight:1,color:T,padding:0}}>▲</button><button type="button" title="Letra seguinte" aria-label="Letra seguinte" onClick={()=>passoFonte('heading',1)} style={{flex:1,width:38,border:`1px solid ${BD}`,borderRadius:7,background:W,cursor:'pointer',fontSize:11,lineHeight:1,color:T,padding:0}}>▼</button></div></div>
               </div>
               <div>
                 <Lbl>Letra do texto</Lbl>
-                <Sel value={tema.fonts.body} onChange={e=>fonte('body',e.target.value)}>
+                <div style={{display:'flex',gap:6,alignItems:'stretch'}}><Sel value={tema.fonts.body} onChange={e=>fonte('body',e.target.value)} style={{flex:1,minWidth:0,fontFamily:`'${tema.fonts.body}', sans-serif`,fontSize:15}}>
                   {GRUPOS_FONTES.map(g=><optgroup key={g.grupo} label={g.grupo}>{g.fontes.map(([f])=><option key={f} value={f} style={{background:W2}}>{f}</option>)}</optgroup>)}{!FONTES.includes(tema.fonts.body)&&<option value={tema.fonts.body}>{tema.fonts.body}</option>}
-                </Sel>
+                </Sel><div style={{display:'flex',flexDirection:'column',gap:2}}><button type="button" title="Letra anterior" aria-label="Letra anterior" onClick={()=>passoFonte('body',-1)} style={{flex:1,width:38,border:`1px solid ${BD}`,borderRadius:7,background:W,cursor:'pointer',fontSize:11,lineHeight:1,color:T,padding:0}}>▲</button><button type="button" title="Letra seguinte" aria-label="Letra seguinte" onClick={()=>passoFonte('body',1)} style={{flex:1,width:38,border:`1px solid ${BD}`,borderRadius:7,background:W,cursor:'pointer',fontSize:11,lineHeight:1,color:T,padding:0}}>▼</button></div></div>
               </div>
             </div>
             <Lbl>Arredondamento dos cantos — {tema.radius}px</Lbl>
