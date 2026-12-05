@@ -20,6 +20,7 @@ import PaginaDeEntrada from '@/components/admin/PaginaDeEntrada';
 import { prepararLogotipo } from '@/lib/prepararLogotipo';
 import { useConfirmar } from '@/components/ui/Confirmar';
 import { n as nicho } from '@/lib/nicho';
+import { GRUPOS_FONTES, FONTES, carregarFonteGoogle } from '@/lib/fontes';
 
 /*
  * O MEU SITE — a mesma pagina que o super admin usa para desenhar a app de
@@ -31,7 +32,7 @@ import { n as nicho } from '@/lib/nicho';
  * designService, que so sabe trabalhar na barbearia de quem esta ligado.
  */
 
-const FONTES=['Inter','Playfair Display','Montserrat','Poppins','DM Sans','Space Grotesk','Bebas Neue']
+// 05/12/2026: as letras vêm de lib/fontes.js (muitas mais, por grupos).
 const CAMPOS_COR=[
   {k:'bg',       l:'Fundo',              d:'o fundo de todo o site'},
   {k:'surface',  l:'Cartões',            d:'as caixas que ficam sobre o fundo'},
@@ -861,13 +862,7 @@ export function DesignTab({biz,onGuardado,demo=false,soPrevia=false}){
   },[biz.id])
 
   useEffect(()=>{
-    for(const f of new Set([tema.fonts.heading,tema.fonts.body])){
-      const id='fonte-'+f.replace(/\s/g,'')
-      if(document.getElementById(id))continue
-      const l=document.createElement('link');l.id=id;l.rel='stylesheet'
-      l.href=`https://fonts.googleapis.com/css2?family=${f.replace(/\s/g,'+')}:wght@400;500;600;700;800&display=swap`
-      document.head.appendChild(l)
-    }
+    for(const f of new Set([tema.fonts.heading,tema.fonts.body]))carregarFonteGoogle(f)
   },[tema.fonts.heading,tema.fonts.body])
 
   const guardadoTema=settingsAtuais?normalizarTema(settingsAtuais.theme):null
@@ -1187,13 +1182,13 @@ export function DesignTab({biz,onGuardado,demo=false,soPrevia=false}){
               <div>
                 <Lbl>Letra dos títulos</Lbl>
                 <Sel value={tema.fonts.heading} onChange={e=>fonte('heading',e.target.value)}>
-                  {FONTES.map(f=><option key={f} value={f} style={{background:W2}}>{f}</option>)}
+                  {GRUPOS_FONTES.map(g=><optgroup key={g.grupo} label={g.grupo}>{g.fontes.map(([f])=><option key={f} value={f} style={{background:W2}}>{f}</option>)}</optgroup>)}{!FONTES.includes(tema.fonts.heading)&&<option value={tema.fonts.heading}>{tema.fonts.heading}</option>}
                 </Sel>
               </div>
               <div>
                 <Lbl>Letra do texto</Lbl>
                 <Sel value={tema.fonts.body} onChange={e=>fonte('body',e.target.value)}>
-                  {FONTES.map(f=><option key={f} value={f} style={{background:W2}}>{f}</option>)}
+                  {GRUPOS_FONTES.map(g=><optgroup key={g.grupo} label={g.grupo}>{g.fontes.map(([f])=><option key={f} value={f} style={{background:W2}}>{f}</option>)}</optgroup>)}{!FONTES.includes(tema.fonts.body)&&<option value={tema.fonts.body}>{tema.fonts.body}</option>}
                 </Sel>
               </div>
             </div>
