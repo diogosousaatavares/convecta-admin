@@ -53,13 +53,27 @@ export function rotuloDia(dateStr) {
   return `${DIAS_CURTOS[d.getDay()]} ${d.getDate()}`;
 }
 
-export default function AgendaCalendar({ date, appts, professionals, services, customers, blockMode, onBlock, onSelect, onNovaNaHora, colunas }) {
+/* 07/12/2026 (Dulce): «sábado à tarde fechado online, mas eu marco do meu
+   lado». Com «Fora do horário» ligado, a grelha vai das 07:00 às 22:00 e as
+   horas fechadas também se clicam (só a equipa marca aí; o site continua a
+   seguir o horário). Mesmo desligado, a grelha estica para mostrar qualquer
+   marcação feita fora do horário — antes ficavam escondidas. */
+export const FORA_INI = 7 * 60, FORA_FIM = 22 * 60;
+/** Estica [ini, fim] até [a, b], sem sair da grelha do passo. */
+export function esticar(ini, fim, a, b, step) {
+  let i = ini, f = fim;
+  if (a < i) i -= Math.ceil((i - a) / step) * step;
+  if (b > f) f += Math.ceil((b - f) / step) * step;
+  return [Math.max(0, i), Math.min(24 * 60, f)];
+}
+
+export default function AgendaCalendar({ date, appts, professionals, services, customers, blockMode, onBlock, onSelect, onNovaNaHora, colunas, foraDoHorario = false, onAbrirFora }) {
   const data = useStore();
   const cols = colunas || professionals.map(p => ({ key: p.id, label: p.name.split(' ')[0], date, professionalId: p.id }));
   const multiDia = cols.some(c => c.date !== date);
   const hours = horasDe(data.business, date);
 
-  if (!multiDia && (!hours || !hours.isOpen)) {
+  if (!multiDia && (!hours || !hours.isOpen) && !foraDoHorario) {
     /*
      * Isto dizia so "Encerrado neste dia. Nao ha horario de funcionamento
      * definido." e acabava ali — um beco sem saida, e logo no ecra onde o
@@ -78,9 +92,14 @@ export default function AgendaCalendar({ date, appts, professionals, services, c
               ? 'Sem horário, os teus clientes não conseguem marcar.'
               : `Podes abrir este dia no horário ${nicho().da}.`}
           </div>
-          <Link to="/admin/horarios" className="btn btn-primary btn-sm" style={{ textDecoration: 'none' }}>
-            Definir horário agora <ArrowRight size={15} />
-          </Link>
+          <div style={{ display: 'flex', gap: 8, justifyContent: 'center', flexWrap: 'wrap' }}>
+            {!semHorarioNenhum && onAbrirFora && (
+              <button type="button" className="btn btn-primary btn-sm" onClick={onAbrirFora}>Marcar na mesma (só a equipa)</button>
+            )}
+            <Link to="/admin/horarios" className={`btn ${semHorarioNenhum ? 'btn-primary' : 'btn-secondary'} btn-sm`} style={{ textDecoration: 'none' }}>
+              {semHorarioNenhum ? 'Definir horário agora' : 'Mudar o horário'} <ArrowRight size={15} />
+            </Link>
+          </div>
         </div>
       </div>
     );
@@ -88,11 +107,17 @@ export default function AgendaCalendar({ date, appts, professionals, services, c
 
   const { STEP, SLOT_H } = grelhaDe(data.business, date);
   const abertas = cols.map(c => horasDe(data.business, c.date)).filter(h => h && h.isOpen);
-  if (abertas.length === 0) {
-    return <div className="ag-grid"><div style={{ padding: '48px 20px', textAlign: 'center', color: 'var(--text-sec)' }}>Fechado nestes dias.</div></div>;
+  if (abertas.length === 0 && !foraDoHorario) {
+    return <div className="ag-grid"><div style={{ padding: '48px 20px', textAlign: 'center', color: 'var(--text-sec)' }}>Fechado nestes dias.{onAbrirFora && <div style={{ marginTop: 14 }}><button type="button" className="btn btn-primary btn-sm" onClick={onAbrirFora}>Marcar na mesma (só a equipa)</button></div>}</div></div>;
   }
-  const openMin = Math.min(...abertas.map(h => toMin(h.open)));
-  const closeMin = Math.max(...abertas.map(h => toMin(h.close)));
+  let openMin = abertas.length ? Math.min(...abertas.map(h => toMin(h.open))) : 9 * 60;
+  let closeMin = abertas.length ? Math.max(...abertas.map(h => toMin(h.close))) : 19 * 60;
+  if (foraDoHorario) [openMin, closeMin] = esticar(openMin, closeMin, FORA_INI, FORA_FIM, STEP);
+  // As marcações fora do horário nunca ficam escondidas.
+  {
+    const nasCols = appts.filter(a => cols.some(c => c.date === a.date && c.professionalId === a.professionalId) && (a.blocked || a.status !== 'cancelled') && a.startTime && a.endTime);
+    if (nasCols.length) [openMin, closeMin] = esticar(openMin, closeMin, Math.min(...nasCols.map(a => toMin(a.startTime))), Math.max(...nasCols.map(a => toMin(a.endTime))), STEP);
+  }
   const slotCount = Math.round((closeMin - openMin) / STEP);
   const times = Array.from({ length: slotCount }, (_, i) => toTime(openMin + i * STEP));
 
@@ -130,6 +155,7 @@ export default function AgendaCalendar({ date, appts, professionals, services, c
                 {times.map((t, i) => {
                   const tm = openMin + i * STEP;
                   const fora = fechada || tm < cOpen || tm >= cClose;
+                  const foraClicavel = fora && foraDoHorario && !blockMode && onNovaNaHora;
                   // Clicar numa hora livre abre a nova marcação já com o
                   // barbeiro e a hora preenchidos. Em modo bloquear, bloqueia.
                   return (
@@ -137,9 +163,9 @@ export default function AgendaCalendar({ date, appts, professionals, services, c
                       key={i}
                       data-hora={t}
                       style={{ height: SLOT_H }}
-                      className={`ag-slotline ${fora ? 'fora' : blockMode ? 'blockable' : (onNovaNaHora ? 'livre' : '')}`}
-                      title={fora ? undefined : blockMode ? `Bloquear ${t}` : (onNovaNaHora ? `Nova marcação às ${t}` : undefined)}
-                      onClick={fora ? undefined : blockMode ? () => onBlock(p.id, t, '', undefined, c.date) : (onNovaNaHora ? () => onNovaNaHora(p.id, t, c.date) : undefined)}
+                      className={`ag-slotline ${foraClicavel ? 'fora livre' : fora ? 'fora' : blockMode ? 'blockable' : (onNovaNaHora ? 'livre' : '')}`}
+                      title={foraClicavel ? `Fora do horário — só a equipa marca aqui (${t})` : fora ? undefined : blockMode ? `Bloquear ${t}` : (onNovaNaHora ? `Nova marcação às ${t}` : undefined)}
+                      onClick={foraClicavel ? () => onNovaNaHora(p.id, t, c.date) : fora ? undefined : blockMode ? () => onBlock(p.id, t, '', undefined, c.date) : (onNovaNaHora ? () => onNovaNaHora(p.id, t, c.date) : undefined)}
                     />
                   );
                 })}

@@ -151,6 +151,11 @@ export default function Agenda() {
    */
   // 19/11/2026: mais serviços na mesma marcação, desta ou de outra casa do grupo.
   const [maisLinhas, setMaisLinhas] = useState([]);
+  /* 07/12/2026 (Dulce): marcar fora do horário (horário VIP, sábado à tarde
+     fechado online). Fica lembrado neste aparelho. O site continua a seguir
+     o horário: só a equipa vê e marca nestas horas. */
+  const [foraDoHorario, setForaDoHorarioEstado] = useState(() => { try { return localStorage.getItem('ag-fora-horario') === '1'; } catch { return false; } });
+  const setForaDoHorario = v => { setForaDoHorarioEstado(v); try { localStorage.setItem('ag-fora-horario', v ? '1' : '0'); } catch { /* sem armazenamento */ } };
   const grupo = useGrupo();
   const casaActual = data.business?.id;
   const casasDoGrupo = (!data.isProfissional && grupo.ligado && grupo.lista.length > 1)
@@ -458,6 +463,7 @@ export default function Agenda() {
      * daqui a 28/09. O botao muda de nome e o segundo toque e a confirmacao.
      */
     const incompleta = maisLinhas.find(l => !l.serviceId || !l.professionalId || !l.startTime);
+    if (maisLinhas.some(l => l.outra && !l.customerId)) { toast.error('Falta a pessoa', 'Num serviço «para outra pessoa», escolhe a cliente (ou carrega em «Afinal é para a mesma»).'); return; }
     if (incompleta) { toast.error('Falta um serviço por acabar', `Em cada serviço a mais escolhe o serviço, o ${nicho().pro} e a hora — ou tira-o.`); return; }
     if (jaPassou(dia, quick.startTime) && !avisoPassado) { setAvisoPassado(true); return; }
     await dataService.createAppointment({
@@ -481,13 +487,13 @@ export default function Agenda() {
         if (l.casa === casaActual) {
           const s2 = data.services.find(x => x.id === l.serviceId);
           await dataService.createAppointment({
-            customerId: quick.customerId, serviceId: l.serviceId, professionalId: l.professionalId,
+            customerId: (l.outra && l.customerId) || quick.customerId, serviceId: l.serviceId, professionalId: l.professionalId,
             date: dia, startTime: l.startTime, endTime: toTime(toMin(l.startTime) + (Number(s2?.durationMinutes) || 30)),
             status: 'confirmed',
           });
         } else {
           const { error } = await supabase.rpc('marcar_noutra_casa', {
-            p_casa: l.casa, p_cliente: quick.customerId, p_servico: l.serviceId, p_pro: l.professionalId,
+            p_casa: l.casa, p_cliente: (l.outra && l.customerId) || quick.customerId, p_servico: l.serviceId, p_pro: l.professionalId,
             p_inicio: new Date(`${dia}T${l.startTime}:00`).toISOString(), p_nota: null,
           });
           if (error) throw new Error(error.message);
@@ -584,6 +590,8 @@ export default function Agenda() {
           setMode={setMode}
           onNovaMarcacao={() => novaNaHora('', '')}
           onDefinicoes={() => setDefsAbertas(true)}
+          foraDoHorario={foraDoHorario}
+          setForaDoHorario={setForaDoHorario}
           vistaMes={<AgendaMes date={date} appts={apptsDoMes} customers={data.customers} professionals={prosVisiveis} filtroPro={so || ''} onDia={(ds) => { setDate(ds); setMode('grid'); }} />}
         >
           {corpoLista}
@@ -643,6 +651,10 @@ export default function Agenda() {
               onClick={() => setBlockMode(!blockMode)}
               title={blockMode ? 'A seguir, toca numa hora para a bloquear' : 'Bloquear horas (almoço, folga, formação)'}>
               <Clock size={15} /> {blockMode ? 'A bloquear — toca numa hora' : 'Bloquear tempo'}
+            </Button>
+            <Button size="sm" variant={foraDoHorario ? 'primary' : 'secondary'} onClick={() => setForaDoHorario(!foraDoHorario)}
+              title="Mostra as horas fora do horário (das 7h às 22h) para marcares tu. Os clientes continuam a ver só o horário normal.">
+              <Clock size={15} /> {foraDoHorario ? 'Fora do horário: ligado' : 'Marcar fora do horário'}
             </Button>
             {vista === 'dia' && !data.isProfissional && (
               <Button size="sm" variant="secondary" onClick={alternarDiaFechado} disabled={aFecharDia}
@@ -709,6 +721,8 @@ export default function Agenda() {
               onBlock={handleBlock}
               onSelect={abrirBloco}
               onNovaNaHora={novaNaHora}
+              foraDoHorario={foraDoHorario}
+              onAbrirFora={() => setForaDoHorario(true)}
             />
           )}
           {corpoLista}
@@ -986,6 +1000,7 @@ export default function Agenda() {
               proPrincipal={quick.professionalId}
               pronto={!!(quick.serviceId && quick.professionalId && quick.startTime)}
               rotuloCasa={c => c.name || c.localidade || 'Casa'}
+              clientes={(data.customers || []).filter(c => !c.semCadastro)}
             />
           )}
           {(() => {

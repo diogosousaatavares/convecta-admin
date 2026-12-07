@@ -3350,3 +3350,6 @@ body { font-variant-numeric: lining-nums; }
 .gv-paleta { display: flex; flex-wrap: wrap; gap: 8px; }
 .gv-paleta button { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--surface, #fff); box-shadow: 0 0 0 1px var(--border); cursor: pointer; padding: 0; }
 .gv-paleta button.on { box-shadow: 0 0 0 2px var(--text); }
+
+/* 07/12/2026: horas fora do horário que a equipa pode marcar. */
+.ag-slotline.fora.livre { cursor: pointer; }

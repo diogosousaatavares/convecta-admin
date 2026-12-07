@@ -12,6 +12,7 @@ import { Link } from 'react-router-dom';
 import { n as nicho } from '@/lib/nicho';
 import Toggle from '@/components/admin/Toggle';
 import { useToast } from '@/components/ui/ToastContext';
+import { esticar, FORA_INI, FORA_FIM } from '@/components/admin/AgendaCalendar';
 
 /* A barra da confirmação automática (23/10/2026). A mesma regra que está em
    Parâmetros e em Marcações: `params.autoConfirm`, ligada por omissão. */
@@ -125,6 +126,8 @@ export default function AgendaTelemovel({
   children,
   onDefinicoes,
   vistaMes,
+  foraDoHorario = false,
+  setForaDoHorario,
 }) {
   const data = useStore();
   const [proId, setProId] = useState(() => proInicial || professionals[0]?.id || '');
@@ -156,13 +159,22 @@ export default function AgendaTelemovel({
   const aberto = !!(horario && horario.isOpen);
 
   const { STEP, SLOT_H } = grelhaDe(data.business, date);
-  const abreMin = aberto ? paraMinutos(horario.open) : 0;
-  const fechaMin = aberto ? paraMinutos(horario.close) : 0;
+  /* 07/12/2026 (Dulce): com «Fora do horário» a grelha vai das 07:00 às 22:00
+     e as horas fechadas também se tocam (só a equipa; o site segue o horário).
+     E as marcações fora do horário nunca ficam escondidas. */
+  const temHorario = (data.business.openingHours || []).some(h => h.isOpen);
+  const mostra = aberto || foraDoHorario;
+  const abreHor = aberto ? paraMinutos(horario.open) : 9 * 60;
+  const fechaHor = aberto ? paraMinutos(horario.close) : 19 * 60;
+  const doProAntes = appts.filter(a => a.professionalId === proId && (a.blocked || a.status !== 'cancelled') && a.startTime && a.endTime);
+  let [abreMin, fechaMin] = foraDoHorario ? esticar(abreHor, fechaHor, FORA_INI, FORA_FIM, STEP) : [abreHor, fechaHor];
+  if (mostra && doProAntes.length) [abreMin, fechaMin] = esticar(abreMin, fechaMin, Math.min(...doProAntes.map(a => paraMinutos(a.startTime))), Math.max(...doProAntes.map(a => paraMinutos(a.endTime))), STEP);
   const horas = useMemo(() => {
-    if (!aberto) return [];
+    if (!mostra) return [];
     const n = Math.round((fechaMin - abreMin) / STEP);
     return Array.from({ length: n }, (_, i) => paraHoras(abreMin + i * STEP));
-  }, [aberto, abreMin, fechaMin, STEP]);
+  }, [mostra, abreMin, fechaMin, STEP]);
+  const foraDaHora = h => { const m = paraMinutos(h); return !aberto || m < abreHor || m >= fechaHor; };
 
   const agora = new Date();
   const eHoje = date === todayStr();
@@ -273,14 +285,32 @@ export default function AgendaTelemovel({
           <BarraAutoConfirmar />
 
           {/* ---- A grelha do dia ---- */}
-          {!aberto ? (
+          {setForaDoHorario && (
+            <button type="button" onClick={() => setForaDoHorario(!foraDoHorario)}
+              style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', margin: '6px 0 8px', padding: '9px 12px', borderRadius: 10, cursor: 'pointer', fontFamily: 'inherit', fontSize: 14, fontWeight: 600, textAlign: 'left',
+                border: `1px solid ${foraDoHorario ? 'var(--gold)' : 'var(--border)'}`, background: foraDoHorario ? 'rgba(var(--gold-rgb),0.10)' : 'transparent', color: 'var(--text)' }}>
+              <span style={{ width: 34, height: 20, borderRadius: 10, background: foraDoHorario ? 'var(--gold)' : 'var(--border)', position: 'relative', flexShrink: 0 }}>
+                <span style={{ position: 'absolute', top: 2, left: foraDoHorario ? 16 : 2, width: 16, height: 16, borderRadius: 8, background: '#fff', transition: 'left .15s' }} />
+              </span>
+              <span style={{ flex: 1 }}>Marcar fora do horário <span style={{ color: 'var(--text-sec)', fontWeight: 500 }}>· só a equipa vê</span></span>
+            </button>
+          )}
+          {!mostra ? (
             /* O mesmo beco sem saida que havia no computador, e aqui e pior:
                no telemovel e o primeiro ecra que ele ve. */
+            temHorario ? (
+              <div className="agm-fechado">
+                Fechado neste dia.
+                <span>Os clientes não marcam online. Tu podes marcar na mesma.</span>
+                {setForaDoHorario && <button type="button" className="btn btn-primary btn-sm" style={{ marginTop: 12 }} onClick={() => setForaDoHorario(true)}>Marcar na mesma (só a equipa)</button>}
+              </div>
+            ) : (
             <div className="agm-fechado">
               Ainda não definiste o horário.
               <span>Sem horário, os teus clientes não conseguem marcar.</span>
               <Link to="/admin/horarios" className="btn btn-primary btn-sm" style={{ textDecoration: 'none', marginTop: 12 }}>Definir horário agora</Link>
             </div>
+            )
           ) : !pro ? (
             <div className="agm-fechado">
               Ainda não há profissionais.
@@ -307,12 +337,12 @@ export default function AgendaTelemovel({
                     <div
                       key={i}
                       className={`agm-linha ${blockMode ? 'bloqueavel' : (onNovaNaHora ? 'livre' : '')}`}
-                      style={{ height: SLOT_H }}
+                      style={{ height: SLOT_H, ...(foraDaHora(h) ? { background: 'repeating-linear-gradient(45deg, transparent, transparent 6px, rgba(120,120,120,.08) 6px, rgba(120,120,120,.08) 12px)' } : {}) }}
                       onClick={blockMode ? () => onBlock(pro.id, h) : (onNovaNaHora ? () => onNovaNaHora(pro.id, h) : undefined)}
                     />
                   ))}
 
-                  {(horario.breaks || []).map((b, bi) => {
+                  {((aberto && horario.breaks) || []).map((b, bi) => {
                     const ini = paraMinutos(b.start), fim = paraMinutos(b.end);
                     if (fim <= abreMin || ini >= fechaMin) return null;
                     const topo = ((Math.max(ini, abreMin) - abreMin) / STEP) * SLOT_H;

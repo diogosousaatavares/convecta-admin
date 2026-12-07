@@ -4,6 +4,7 @@ import { supabase } from '@/lib/supabase';
 import { fazOServico } from '@/lib/quemFaz';
 import { n as nicho } from '@/lib/nicho';
 import { useCoresDasCasas } from '@/lib/grupo';
+import EscolherCliente from '@/components/admin/EscolherCliente';
 
 /*
  * MAIS SERVIÇOS NA MESMA MARCAÇÃO (19/11/2026, pedido da Dulce).
@@ -41,7 +42,9 @@ export function duracaoDa(linha, casaActual, servicosAqui, catalogos) {
   return Number((catalogos[linha.casa]?.servicos || []).find(s => s.id === linha.serviceId)?.duracao) || 0;
 }
 
-export default function MaisServicos({ linhas, setLinhas, casaActual, casas, servicosAqui, prosAqui, fimPrincipal, proPrincipal, rotuloCasa, pronto = true }) {
+/* 07/12/2026 (Dulce): «marcar mais que uma pessoa». Cada serviço a mais pode
+   ser para OUTRA pessoa (mãe e filha, por exemplo) — escolhe-se a ficha. */
+export default function MaisServicos({ linhas, setLinhas, casaActual, casas, servicosAqui, prosAqui, fimPrincipal, proPrincipal, rotuloCasa, pronto = true, clientes = null }) {
   const [catalogos, setCatalogos] = useState({});
   const [cores] = useCoresDasCasas();
 
@@ -107,6 +110,15 @@ export default function MaisServicos({ linhas, setLinhas, casaActual, casas, ser
               </select>
               <input type="time" className="input" value={l.startTime} onChange={e => mudar(l.k, { startTime: e.target.value })} />
             </div>
+            {clientes && (l.outra
+              ? <div style={{ display: 'grid', gap: 6 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 13, fontWeight: 700 }}>
+                    <span>Para outra pessoa</span>
+                    <button type="button" className="btn btn-ghost btn-sm" onClick={() => mudar(l.k, { outra: false, customerId: '' })}>Afinal é para a mesma</button>
+                  </div>
+                  <EscolherCliente clientes={clientes} value={l.customerId || ''} onChange={id => mudar(l.k, { customerId: id })} />
+                </div>
+              : <button type="button" className="btn btn-ghost btn-sm" style={{ justifySelf: 'start' }} onClick={() => mudar(l.k, { outra: true, customerId: '' })}>👤 É para outra pessoa</button>)}
           </div>
         );
       })}
@@ -118,7 +130,7 @@ export default function MaisServicos({ linhas, setLinhas, casaActual, casas, ser
             ? 'Escolhe primeiro o serviço, o profissional e a hora.'
             : casas.length > 1
               ? `Desta casa ou de outra das ${casas.length} casas — para a mesma cliente.`
-              : 'Para a mesma cliente, a seguir ou ao mesmo tempo.'}</span>
+              : clientes ? 'Para a mesma cliente ou para outra pessoa, a seguir ou ao mesmo tempo.' : 'Para a mesma cliente, a seguir ou ao mesmo tempo.'}</span>
         </span>
       </button>
     </div>
