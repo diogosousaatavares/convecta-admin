@@ -504,9 +504,36 @@ export default function Agenda() {
       }
     }
     if (falhas.length) toast.error(falhas.length === 1 ? 'Um serviço ficou por marcar' : `${falhas.length} serviços ficaram por marcar`, falhas.join(' · '));
+    /* 07/12/2026 (Dulce): clientes fixos — repetir de 1, 2, 3 ou 4 em 4
+       semanas. Cada repetição é uma marcação normal (confirmação e lembrete
+       próprios). Hora ocupada nesse dia: fica de fora e diz-se qual. */
+    const cada = Number(quick.repetir) || 0;
+    let repetidas = 0; const naoDeu = [];
+    if (cada > 0) {
+      const vezes = Math.max(2, Math.min(12, Number(quick.vezes) || 4));
+      const maisDias = (ds, n) => { const d = new Date(ds + 'T12:00:00'); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+      for (let k = 1; k < vezes; k++) {
+        const outroDia = maisDias(dia, 7 * cada * k);
+        try {
+          await dataService.createAppointment({
+            customerId: quick.customerId, serviceId: quick.serviceId, professionalId: quick.professionalId,
+            date: outroDia, startTime: quick.startTime, endTime: toTime(toMin(quick.startTime) + svc.durationMinutes), status: 'confirmed',
+          });
+          for (const l of maisLinhas.filter(x => x.casa === casaActual)) {
+            const s2 = data.services.find(x => x.id === l.serviceId);
+            await dataService.createAppointment({
+              customerId: (l.outra && l.customerId) || quick.customerId, serviceId: l.serviceId, professionalId: l.professionalId,
+              date: outroDia, startTime: l.startTime, endTime: toTime(toMin(l.startTime) + (Number(s2?.durationMinutes) || 30)), status: 'confirmed',
+            });
+          }
+          repetidas++;
+        } catch (e) { naoDeu.push(outroDia.split('-').reverse().slice(0, 2).join('/')); }
+      }
+      if (naoDeu.length) toast.error('Algumas repetições ficaram por marcar', `Hora ocupada ou indisponível: ${naoDeu.join(', ')}. Marca essas à mão.`);
+    }
     setMaisLinhas([]);
     if (dia !== date) setDate(dia);
-    toast.success(maisLinhas.length ? `Marcação criada · ${maisLinhas.length + 1 - falhas.length} serviços` : 'Marcação criada', quick.usaPack && saldoPackEncaixe > 0
+    toast.success(repetidas ? `Marcação criada + ${repetidas} repetições` : maisLinhas.length ? `Marcação criada · ${maisLinhas.length + 1 - falhas.length} serviços` : 'Marcação criada', quick.usaPack && saldoPackEncaixe > 0
       ? 'Marcação confirmada — paga com o pack do cliente.'
       : 'Marcação confirmada na agenda.');
     setQuickOpen(false);
@@ -956,6 +983,12 @@ export default function Agenda() {
           <div className="field">
             <label className="label">Cliente</label>
             <EscolherCliente clientes={(data.customers || []).filter(c => !c.semCadastro)} value={quick.customerId} onChange={id => setQuick(f => ({ ...f, customerId: id }))} />
+            {(() => {
+              /* 07/12/2026: sem email = sem confirmação e sem lembrete. Avisa-se aqui, com o campo para o pôr já. */
+              const c = quick.customerId && (data.customers || []).find(x => x.id === quick.customerId);
+              if (!c || c.semCadastro || String(c.email || '').trim()) return null;
+              return <AvisoSemEmail cliente={c} />;
+            })()}
             {/* 23/10/2026: o turista, o que passa uma vez — marca-se sem ficha. */}
             {!quick.customerId && (
               <Button variant="secondary" block style={{ marginTop: 8 }}
@@ -989,6 +1022,24 @@ export default function Agenda() {
           <div className="field">
             <label className="label">Hora de início</label>
             <input type="time" className="input" value={quick.startTime} onChange={e => { setQuick(f => ({ ...f, startTime: e.target.value })); setAvisoPassado(false); }} />
+          </div>
+          {/* 07/12/2026 (Dulce): clientes fixos. */}
+          <div className="field">
+            <label className="label">Repetir</label>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <select className="select" style={{ flex: 2 }} value={quick.repetir || '0'} onChange={e => setQuick(f => ({ ...f, repetir: e.target.value }))}>
+                <option value="0">Não repete</option>
+                <option value="1">Todas as semanas</option>
+                <option value="2">De 2 em 2 semanas</option>
+                <option value="3">De 3 em 3 semanas</option>
+                <option value="4">De 4 em 4 semanas</option>
+              </select>
+              {Number(quick.repetir) > 0 && (
+                <select className="select" style={{ flex: 1 }} value={quick.vezes || '4'} onChange={e => setQuick(f => ({ ...f, vezes: e.target.value }))}>
+                  {[2, 3, 4, 5, 6, 8, 10, 12].map(n => <option key={n} value={n}>{n} vezes</option>)}
+                </select>
+              )}
+            </div>
           </div>
           {(
             <MaisServicos
@@ -1124,5 +1175,28 @@ export default function Agenda() {
         )}
       />
     </AdminLayout>
+  );
+}
+/* 07/12/2026: a cliente escolhida não tem email — não recebe confirmação nem lembrete. */
+function AvisoSemEmail({ cliente }) {
+  const [email, setEmail] = useState('');
+  const [estado, setEstado] = useState('');
+  const gravar = async () => {
+    const e = email.trim().toLowerCase();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) { setEstado('Esse email não parece certo.'); return; }
+    setEstado('a gravar');
+    try { await dataService.updateCustomer(cliente.id, { email: e }); setEstado('gravado'); }
+    catch (err) { setEstado(err.message || 'Não deu para gravar.'); }
+  };
+  if (estado === 'gravado') return <div style={{ marginTop: 8, fontSize: 13.5, color: 'var(--success)', fontWeight: 600 }}>Email gravado ✓ — vai receber a confirmação e o lembrete.</div>;
+  return (
+    <div style={{ marginTop: 8, padding: '10px 12px', borderRadius: 10, background: 'rgba(245,158,11,0.10)', border: '1px solid rgba(245,158,11,0.45)', display: 'grid', gap: 8 }}>
+      <div style={{ fontSize: 13.5, lineHeight: 1.45 }}><b>{cliente.name || 'Esta cliente'} não tem email.</b> Não vai receber a confirmação nem o lembrete. Pede-lhe o email:</div>
+      <div style={{ display: 'flex', gap: 8 }}>
+        <input className="input" type="email" inputMode="email" placeholder="email@exemplo.com" value={email} onChange={e => { setEmail(e.target.value); setEstado(''); }} style={{ flex: 1, minWidth: 0 }} />
+        <button type="button" className="btn btn-primary btn-sm" disabled={estado === 'a gravar' || !email.trim()} onClick={gravar}>{estado === 'a gravar' ? 'A gravar…' : 'Gravar'}</button>
+      </div>
+      {estado && estado !== 'a gravar' && <div style={{ fontSize: 13, color: 'var(--error)' }}>{estado}</div>}
+    </div>
   );
 }
