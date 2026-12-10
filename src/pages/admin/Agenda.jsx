@@ -31,6 +31,7 @@ import JuntarExtras from '@/components/admin/JuntarExtras';
 import { useConfirmar } from '@/components/ui/Confirmar';
 import { fazOServico } from '@/lib/quemFaz';
 import MaisServicos from '@/components/admin/MaisServicos';
+import LembretesWhatsApp from '@/components/admin/LembretesWhatsApp';
 import { useGrupo, mudarDeNegocio, useCoresDasCasas } from '@/lib/grupo';
 import { fechadoPorFeriado } from '@/lib/feriados';
 import { guardarFeriados } from '@/lib/guardarFeriados';
@@ -595,6 +596,7 @@ export default function Agenda() {
 
   return (
     <AdminLayout>
+      <LembretesWhatsApp data={data} />
       {telemovel ? (
         /* No telemovel a agenda e outra coisa: um profissional de cada vez,
            o dia todo a vista, sem grelha larga nem barra lateral. */
