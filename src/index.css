@@ -3384,3 +3384,5 @@ html, body { overscroll-behavior: none; }
 .ag-ico-btn.ligar { background: #16161a; color: #fff; }
 .ag-ico-btn.whats { background: #25D366; color: #fff; }
 .ag-tel-num { order: -1; align-self: center; margin-right: 4px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text-sec); font-size: 14px; }
+/* igual ao símbolo que o Diogo mandou: verde sobre branco */
+.ag-ico-btn.whats { background: transparent; color: #25D366; }
