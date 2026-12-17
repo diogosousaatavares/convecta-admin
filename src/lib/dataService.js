@@ -1518,7 +1518,8 @@ const dataService = {
 
     // Avisar o cliente. Se falhar, a marcação fica confirmada na mesma — ele
     // vê-a no site; só não recebeu o toque no telemóvel.
-    if (a.customerId) {
+    // 17/12/2026: no «o cliente apareceu?» a hora já passou — confirmar não avisa o cliente.
+    if (a.customerId && !opts.semAviso) {
       enviarPush({
         businessId: BUSINESS_ID,
         para: 'customer',
