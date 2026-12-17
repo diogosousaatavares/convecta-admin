@@ -3370,3 +3370,9 @@ body { font-variant-numeric: lining-nums; }
    a página para baixo, a barra de cima fica sempre no sítio. ── */
 html, body { overscroll-behavior: none; }
 .admin-content { overscroll-behavior: none; }
+
+/* 17/12/2026: o amarelo fica no fim. Se sobra um lugar à direita, vai para lá;
+   só ocupa a largura toda quando ficaria sozinho na linha. */
+.ag-acoes > .ag-acao.principal { grid-column: 1 / -1; }
+.ag-acoes > .ag-acao.principal:nth-child(even) { grid-column: auto; }
+.ag-acoes > .ag-acao { white-space: nowrap; padding: 0 8px; gap: 7px; }
