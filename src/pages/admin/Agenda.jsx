@@ -31,7 +31,7 @@ import JuntarExtras from '@/components/admin/JuntarExtras';
 import { useConfirmar } from '@/components/ui/Confirmar';
 import { fazOServico } from '@/lib/quemFaz';
 import MaisServicos from '@/components/admin/MaisServicos';
-import LembretesWhatsApp from '@/components/admin/LembretesWhatsApp';
+// import LembretesWhatsApp from '@/components/admin/LembretesWhatsApp';  // 17/12/2026: já não se mostra
 import { useGrupo, mudarDeNegocio, useCoresDasCasas } from '@/lib/grupo';
 import { fechadoPorFeriado } from '@/lib/feriados';
 import { guardarFeriados } from '@/lib/guardarFeriados';
@@ -596,7 +596,7 @@ export default function Agenda() {
 
   return (
     <AdminLayout>
-      <LembretesWhatsApp data={data} />
+      {/* 17/12/2026: tirado — os lembretes por WhatsApp saem sozinhos (API). */}
       {telemovel ? (
         /* No telemovel a agenda e outra coisa: um profissional de cada vez,
            o dia todo a vista, sem grelha larga nem barra lateral. */
