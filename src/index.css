@@ -3376,3 +3376,11 @@ html, body { overscroll-behavior: none; }
 .ag-acoes > .ag-acao.principal { grid-column: 1 / -1; }
 .ag-acoes > .ag-acao.principal:nth-child(even) { grid-column: auto; }
 .ag-acoes > .ag-acao { white-space: nowrap; padding: 0 8px; gap: 7px; }
+
+/* 17/12/2026: contacto só com ícones */
+.ag-contacto .v { align-items: center; }
+.ag-ico-btn { width: 46px; height: 46px; border-radius: 50%; display: inline-grid; place-items: center; text-decoration: none; flex-shrink: 0; transition: transform .12s; }
+.ag-ico-btn:active { transform: scale(.94); }
+.ag-ico-btn.ligar { background: #16161a; color: #fff; }
+.ag-ico-btn.whats { background: #25D366; color: #fff; }
+.ag-tel-num { order: -1; align-self: center; margin-right: 4px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text-sec); font-size: 14px; }

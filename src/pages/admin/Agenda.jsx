@@ -876,8 +876,12 @@ export default function Agenda() {
                     <div className="ag-detail-row ag-contacto">
                       <span className="l">Contacto</span>
                       <span className="v" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-                        {tel && <a className="btn btn-primary btn-sm" href={`tel:${tel}`}><Phone size={14} /> {selCust.phone}</a>}
-                        {tel && <a className="btn btn-secondary btn-sm" href={wa} target="_blank" rel="noopener noreferrer">WhatsApp</a>}
+                        {/* 17/12/2026 (Diogo): só ícones — ligar (preto) e WhatsApp (verde). */}
+                        {tel && <a className="ag-ico-btn ligar" href={`tel:${tel}`} aria-label={`Ligar para ${selCust.phone}`} title={selCust.phone}><Phone size={20} /></a>}
+                        {tel && <a className="ag-ico-btn whats" href={wa} target="_blank" rel="noopener noreferrer" aria-label="Abrir no WhatsApp" title="WhatsApp">
+                          <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.66 15L2 22l5.13-1.3A10 10 0 1 0 12 2Zm0 1.8a8.2 8.2 0 1 1-4.3 15.18l-.3-.18-3.02.77.8-2.94-.2-.32A8.2 8.2 0 0 1 12 3.8Z"/><path fill="currentColor" d="M9.1 7.3c-.2-.45-.4-.46-.6-.47h-.5a1 1 0 0 0-.72.34 3 3 0 0 0-.95 2.24c0 1.32.97 2.6 1.1 2.78.14.18 1.87 2.98 4.6 4.06 2.27.9 2.73.72 3.22.67.5-.04 1.6-.65 1.82-1.28.23-.63.23-1.17.16-1.28-.07-.11-.25-.18-.52-.32l-1.82-.9c-.25-.09-.43-.13-.61.14-.18.27-.7.89-.86 1.07-.16.18-.32.2-.59.07a7.4 7.4 0 0 1-2.18-1.35 8.2 8.2 0 0 1-1.5-1.88c-.16-.27 0-.41.12-.55l.4-.47c.14-.16.18-.27.27-.45.09-.18.05-.34-.02-.47l-.8-1.95Z"/></svg>
+                        </a>}
+                        {tel && <span className="ag-tel-num">{selCust.phone}</span>}
                         {!tel && email && <a className="btn btn-secondary btn-sm" href={`mailto:${email}`}>{email}</a>}
                       </span>
                     </div>
