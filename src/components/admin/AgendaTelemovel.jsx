@@ -13,6 +13,7 @@ import { n as nicho } from '@/lib/nicho';
 import Toggle from '@/components/admin/Toggle';
 import { useToast } from '@/components/ui/ToastContext';
 import { esticar, FORA_INI, FORA_FIM } from '@/components/admin/AgendaCalendar';
+import { diaEspecial } from '@/lib/feriados';
 
 /* A barra da confirmação automática (23/10/2026). A mesma regra que está em
    Parâmetros e em Marcações: `params.autoConfirm`, ligada por omissão. */
@@ -155,7 +156,9 @@ export default function AgendaTelemovel({
   const [ano, mes] = date.split('-').map(Number);
 
   const dow = new Date(date + 'T00:00:00').getDay();
-  const horario = data.business.openingHours.find(h => h.day === NOMES_DIA[dow]);
+  // 17/12/2026: num dia especial a grelha segue o horário especial.
+  const especial = diaEspecial(date, data.business.feriados, data.business.openingHours);
+  const horario = especial ? { isOpen: true, ...especial } : data.business.openingHours.find(h => h.day === NOMES_DIA[dow]);
   const aberto = !!(horario && horario.isOpen);
 
   const { STEP, SLOT_H } = grelhaDe(data.business, date);

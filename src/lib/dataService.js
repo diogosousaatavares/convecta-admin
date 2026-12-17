@@ -1,3 +1,4 @@
+import { diaEspecial } from './feriados';
 // dataService.js — Supabase backend
 // Migrado de localStorage para Supabase (Fase 3)
 // API pública idêntica — componentes não precisam de mudar.
@@ -1156,6 +1157,16 @@ function comHistorico(c, r) {
 function horasDoDia(dateStr, professionalId, st = state) {
   const dow = new Date(dateStr + 'T00:00:00').getDay();
   const dia = DAY_NAMES[dow];
+  // 17/12/2026: um dia especial (horário próprio) ganha a tudo — horário da
+  // semana, feriado, horário próprio do profissional. Só as férias e o
+  // profissional desativado continuam a contar.
+  const esp = diaEspecial(dateStr, st.business?.feriados, st.business?.openingHours || []);
+  if (esp) {
+    const proE = st.professionals?.find(p => p.id === professionalId);
+    if (proE && proE.isActive === false) return null;
+    if ((st.timeOff || []).some(f => f.professionalId === professionalId && dateStr >= f.startDate && dateStr <= f.endDate)) return null;
+    return { open: toMinutes(esp.open), close: toMinutes(esp.close), pausas: (esp.breaks || []).filter(b => b && b.start && b.end).map(b => ({ start: toMinutes(b.start), end: toMinutes(b.end) })) };
+  }
   const loja = st.business?.openingHours?.find(h => h.day === dia);
   if (!loja || !loja.isOpen) return null;
   const pro = st.professionals?.find(p => p.id === professionalId);

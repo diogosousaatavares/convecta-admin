@@ -66,6 +66,7 @@ export function feriadoEm(dateStr, cfg) {
  */
 export function fechadoPorFeriado(dateStr, cfg) {
   if (!cfg) return null
+  if (cfg.especiais && cfg.especiais[dateStr]) return null   // dia especial: está aberto
   if ((cfg.fechados || []).includes(dateStr)) return 'Fechado'
   if (cfg.fechar !== true) return null
   if ((cfg.abertos || []).includes(dateStr)) return null
@@ -79,4 +80,29 @@ export function proximosFeriados(cfg, n = 8, desde = new Date()) {
   const todos = { ...feriadosNacionais(ano, { carnaval: !!cfg?.carnaval }), ...feriadosNacionais(ano + 1, { carnaval: !!cfg?.carnaval }) }
   for (const md of cfg?.municipal || []) { todos[`${ano}-${md}`] = 'Feriado municipal'; todos[`${ano + 1}-${md}`] = 'Feriado municipal' }
   return Object.entries(todos).filter(([d]) => d >= hoje).sort(([a], [b]) => a.localeCompare(b)).slice(0, n).map(([data, nome]) => ({ data, nome }))
+}
+
+/**
+ * DIAS ESPECIAIS (17/12/2026, pedido do Rasta): um dia com horário próprio,
+ * que ganha ao horário da semana, aos feriados e aos dias fechados.
+ *   cfg.especiais = {
+ *     '2026-12-23': { open: '08:00', close: '21:00', semPausa: true },
+ *     '2026-12-21': { normal: true, semPausa: true },   // abre no horário habitual
+ *   }
+ * «normal»: o horário desse dia da semana; se nesse dia da semana estiver
+ * fechado, o do primeiro dia aberto (terça, quarta…).
+ * Devolve { open, close, breaks } ou null (dia sem nada de especial).
+ */
+const NOMES_DIA = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']
+export function diaEspecial(dateStr, cfg, openingHours = []) {
+  const e = cfg && cfg.especiais && cfg.especiais[dateStr]
+  if (!e) return null
+  const hs = Array.isArray(openingHours) ? openingHours : []
+  const dia = NOMES_DIA[new Date(dateStr + 'T00:00:00').getDay()]
+  let base = hs.find(h => h.day === dia && h.isOpen) || null
+  if (!base && e.normal) base = ['tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'monday', 'sunday'].map(d => hs.find(h => h.day === d && h.isOpen)).find(Boolean) || null
+  const open = e.open || (base && base.open), close = e.close || (base && base.close)
+  if (!open || !close || close <= open) return null
+  const breaks = e.semPausa ? [] : (e.breaks || (base && base.breaks) || [])
+  return { open, close, breaks }
 }
