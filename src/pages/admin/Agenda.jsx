@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useLocation, Link, Navigate } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, Plus, Printer, RefreshCw, X, Clock, ShoppingBag, Lock, Settings, Phone } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Plus, Printer, RefreshCw, X, Clock, ShoppingBag, Lock, Settings, Phone, Check, Banknote, AlertCircle, CalendarClock, UserX, Undo2, XCircle } from 'lucide-react';
 import { useStore } from '@/hooks/useStore';
 import TutorialAgenda, { jaViuTutorialAgenda } from '@/components/admin/TutorialAgenda';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -934,18 +934,20 @@ export default function Agenda() {
                     <span className="v">{selAppt.paymentMethod || '—'} · {formatPrice(Number(selAppt.payment.total) || 0)}{selAppt.payment.correcoes?.length ? ' · corrigido' : ''}</span>
                   </div>
                 )}
-                {podeMexer(selAppt) && <div className="ag-detail-actions">
-                  {selAppt.status === 'pending' && <Button size="sm" variant="primary" onClick={() => confirm(selAppt.id)}>Confirmar</Button>}
-                  {selAppt.status === 'confirmed' && <Button size="sm" variant="secondary" onClick={() => attend(selAppt.id)}>Cobrar</Button>}
+                {/* 17/12/2026 (Diogo: «está muito pequenino, está confuso»): botões grandes,
+                    com ícone e o nome inteiro; a ação principal ocupa a linha toda. */}
+                {podeMexer(selAppt) && <div className="ag-acoes">
+                  {selAppt.status === 'pending' && <button type="button" className="ag-acao principal" onClick={() => confirm(selAppt.id)}><Check size={19} />Confirmar</button>}
+                  {selAppt.status === 'confirmed' && <button type="button" className="ag-acao principal" onClick={() => attend(selAppt.id)}><Banknote size={19} />Cobrar</button>}
                   {/* 23/10/2026: depois de cobrada também se corrige — método, valor — e se reagenda (a hora errada). */}
-                  {selAppt.status === 'completed' && selAppt.payment && <Button size="sm" variant="secondary" onClick={() => { setSelected(null); setCorrigir(selAppt.id); }}>Houve algum erro?</Button>}
-                  {selAppt.status !== 'cancelled' && !selAppt.blocked && <Button size="sm" variant="secondary" onClick={() => pedirReagendar(selAppt)}>Reagendar</Button>}
+                  {selAppt.status === 'completed' && selAppt.payment && <button type="button" className="ag-acao" onClick={() => { setSelected(null); setCorrigir(selAppt.id); }}><AlertCircle size={18} />Houve algum erro?</button>}
+                  {selAppt.status !== 'cancelled' && !selAppt.blocked && <button type="button" className="ag-acao" onClick={() => pedirReagendar(selAppt)}><CalendarClock size={18} />Reagendar</button>}
                   {/* 02/12/2026: não compareceu — depois da hora de início; conta nas faltas e avisa o cliente. */}
                   {['pending', 'confirmed'].includes(selAppt.status) && !selAppt.blocked && selAppt.customerId && `${selAppt.date}T${selAppt.startTime}` <= agoraLocal() && (
-                    <Button size="sm" variant="danger" onClick={() => marcarFalta(selAppt)}>Não compareceu</Button>
+                    <button type="button" className="ag-acao aviso" onClick={() => marcarFalta(selAppt)}><UserX size={18} />Não compareceu</button>
                   )}
-                  {selAppt.status === 'no_show' && <Button size="sm" variant="secondary" onClick={() => desfazerFalta(selAppt)}>Afinal veio</Button>}
-                  {selAppt.status !== 'cancelled' && selAppt.status !== 'completed' && selAppt.status !== 'no_show' && <Button size="sm" variant="danger" onClick={() => askCancel(selAppt)}>Cancelar</Button>}
+                  {selAppt.status === 'no_show' && <button type="button" className="ag-acao" onClick={() => desfazerFalta(selAppt)}><Undo2 size={18} />Afinal veio</button>}
+                  {selAppt.status !== 'cancelled' && selAppt.status !== 'completed' && selAppt.status !== 'no_show' && <button type="button" className="ag-acao perigo" onClick={() => askCancel(selAppt)}><XCircle size={18} />Cancelar</button>}
                 </div>}
               </>
             )}

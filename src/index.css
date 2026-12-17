@@ -3353,3 +3353,20 @@ body { font-variant-numeric: lining-nums; }
 
 /* 07/12/2026: horas fora do horário que a equipa pode marcar. */
 .ag-slotline.fora.livre { cursor: pointer; }
+
+/* ── Ações da marcação (17/12/2026, Diogo: «muito pequenino, confuso») ──
+   Duas colunas, botões altos com ícone e o nome inteiro; a ação principal
+   (Confirmar / Cobrar) ocupa a linha toda. */
+.ag-acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+.ag-acao { min-height: 52px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 12px; border-radius: 14px; border: 1px solid var(--border); background: var(--elevated, var(--surface)); color: var(--text); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; text-align: center; line-height: 1.15; transition: transform .12s, filter .15s; }
+.ag-acao:active { transform: scale(.98); }
+.ag-acao.principal { grid-column: 1 / -1; background: var(--gold); color: var(--on-gold, #111); border-color: transparent; font-size: 16px; min-height: 56px; }
+.ag-acao.aviso { color: #D97706; border-color: rgba(217,119,6,.45); }
+.ag-acao.perigo { color: #DC2626; border-color: rgba(220,38,38,.45); }
+.ag-acoes > .ag-acao:last-child:nth-child(even):not(.principal) { grid-column: auto; }
+.ag-acoes > .ag-acao:only-child { grid-column: 1 / -1; }
+
+/* ── O topo não se mexe (17/12/2026): sem o «elástico» do iPhone ao puxar
+   a página para baixo, a barra de cima fica sempre no sítio. ── */
+html, body { overscroll-behavior: none; }
+.admin-content { overscroll-behavior: none; }
