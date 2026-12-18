@@ -129,11 +129,13 @@ function Feriados() {
   const toast = useToast();
   const grupo = useGrupo();
   const atual = data.business?.feriados || {};
-  const [f, setF] = useState(() => ({ fechar: false, carnaval: false, municipal: [], abertos: [], fechados: [], ...atual }));
+  const [f, setF] = useState(() => ({ fechar: false, carnaval: false, municipal: [], abertos: [], fechados: [], especiais: {}, ...atual }));
   const [novoFechado, setNovoFechado] = useState('');
   const [mexido, setMexido] = useState(false);
   const [aGravar, setAGravar] = useState(false);
   const [mun, setMun] = useState('');
+  // 18/12/2026 (auditoria): dias especiais — um dia com horário próprio (Natal da Rasta).
+  const [esp, setEsp] = useState({ dia: '', modo: 'normal', open: '09:00', close: '20:00', semPausa: true });
   useEffect(() => { if (!mexido) setF({ fechar: false, carnaval: false, municipal: [], abertos: [], fechados: [], ...(data.business?.feriados || {}) }); /* eslint-disable-next-line */ }, [data.business?.feriados]);
   const hojeStr = new Date().toISOString().slice(0, 10);
   const fechadosFuturos = (f.fechados || []).filter(d => d >= hojeStr).sort();
@@ -149,6 +151,17 @@ function Feriados() {
     if (!f.municipal.includes(md)) mudar({ municipal: [...f.municipal, md].sort() });
     setMun('');
   };
+  const especiais = Object.entries(f.especiais || {}).filter(([d]) => d >= hojeStr).sort(([a], [b]) => a.localeCompare(b));
+  const juntarEspecial = () => {
+    if (!esp.dia) return;
+    if (esp.modo === 'proprio' && !(esp.open && esp.close && esp.close > esp.open)) return;
+    const v = esp.modo === 'normal' ? { normal: true } : { open: esp.open, close: esp.close };
+    if (esp.semPausa) v.semPausa = true;
+    mudar({ especiais: { ...(f.especiais || {}), [esp.dia]: v }, fechados: (f.fechados || []).filter(x => x !== esp.dia) });
+    setEsp(x => ({ ...x, dia: '' }));
+  };
+  const tirarEspecial = ds => { const n = { ...(f.especiais || {}) }; delete n[ds]; mudar({ especiais: n }); };
+  const descEspecial = v => `${v.normal ? 'Horário habitual' : `${v.open}–${v.close}`}${v.semPausa ? ' · sem pausa de almoço' : ''}`;
   const alternarAberto = ds => mudar({ abertos: f.abertos.includes(ds) ? f.abertos.filter(x => x !== ds) : [...f.abertos, ds] });
 
   const guardar = async () => {
@@ -223,6 +236,39 @@ function Feriados() {
         <div className="flex items-center gap-8" style={{ flexWrap: 'wrap', marginTop: 6 }}>
           <input className="input" type="date" min={hojeStr} value={novoFechado} onChange={e => setNovoFechado(e.target.value)} style={{ width: 170 }} aria-label="Dia a fechar" />
           <Button variant="ghost" size="sm" onClick={juntarFechado} disabled={!novoFechado}><Plus size={13} /> Fechar este dia</Button>
+        </div>
+      </div>
+      <div style={{ marginTop: 20, paddingTop: 16, borderTop: '1px solid var(--border)' }}>
+        <div className="fw-600" style={{ fontSize: 15.5, marginBottom: 4 }}>Dias especiais</div>
+        <div className="text-sec" style={{ fontSize: 14, lineHeight: 1.5, marginBottom: 10 }}>
+          Um dia com horário diferente do habitual (véspera de Natal, abrir num dia em que costumas fechar). Ganha ao horário da semana e aos feriados.
+        </div>
+        {especiais.map(([ds, v]) => (
+          <div key={ds} className="flex items-center" style={{ justifyContent: 'space-between', gap: 10, padding: '8px 0', borderTop: '1px solid var(--border)' }}>
+            <div style={{ minWidth: 0 }}>
+              <div style={{ fontSize: 14.5, fontWeight: 600, textTransform: 'capitalize' }}>{fmtDia(ds)}</div>
+              <div className="text-xs text-sec">{descEspecial(v)}</div>
+            </div>
+            <Button variant="ghost" size="sm" onClick={() => tirarEspecial(ds)}>Tirar</Button>
+          </div>
+        ))}
+        <div style={{ display: 'grid', gap: 8, marginTop: 6 }}>
+          <div className="flex items-center gap-8" style={{ flexWrap: 'wrap' }}>
+            <input className="input" type="date" min={hojeStr} value={esp.dia} onChange={e => setEsp(x => ({ ...x, dia: e.target.value }))} style={{ width: 170 }} aria-label="Dia especial" />
+            <select className="input" value={esp.modo} onChange={e => setEsp(x => ({ ...x, modo: e.target.value }))} style={{ width: 'auto' }} aria-label="Horário desse dia">
+              <option value="normal">Horário habitual</option>
+              <option value="proprio">Outro horário</option>
+            </select>
+            {esp.modo === 'proprio' && <>
+              <input className="input" type="time" value={esp.open} onChange={e => setEsp(x => ({ ...x, open: e.target.value }))} style={{ width: 120 }} aria-label="Abre" />
+              <span className="text-sec">até</span>
+              <input className="input" type="time" value={esp.close} onChange={e => setEsp(x => ({ ...x, close: e.target.value }))} style={{ width: 120 }} aria-label="Fecha" />
+            </>}
+          </div>
+          <label className="flex items-center gap-8 text-sm">
+            <input type="checkbox" checked={esp.semPausa} onChange={e => setEsp(x => ({ ...x, semPausa: e.target.checked }))} /> Sem pausa de almoço
+          </label>
+          <div><Button variant="ghost" size="sm" onClick={juntarEspecial} disabled={!esp.dia}><Plus size={13} /> Juntar dia especial</Button></div>
         </div>
       </div>
       {varias && <div className="text-xs text-sec" style={{ marginTop: 12 }}>Fica igual em todas as casas.</div>}
