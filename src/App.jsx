@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect } from 'react';
+import AvisoVersao from '@/components/AvisoVersao';
 import { moduloIndisponivel, permitidoAoProfissional } from '@/lib/modulos';
 import { ESCONDIDOS_EM_DEMO } from '@/components/AdminLayout';
 import { BrowserRouter as Router, Route, Routes, Navigate, useLocation } from 'react-router-dom';
@@ -321,6 +322,7 @@ export default function App() {
     <AuthProvider>
       <Router>
         <ScrollToTop />
+        <AvisoVersao />
         <ToastProvider>
           <AppRoutes />
         </ToastProvider>
