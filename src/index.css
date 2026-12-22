@@ -1,4 +1,7 @@
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap');
+/* 22/12/2026 (Diogo): uma só família no painel — Inter no texto, Inter Tight
+   nos títulos (a mesma letra, mais apertada: moderna e elegante). O Playfair
+   saiu do painel; continua só como escolha de letra para a app do cliente. */
+@import url('https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
 
 .page-info-btn { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--border); background: transparent; color: var(--text-sec); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: background 150ms, color 150ms; flex-shrink: 0; }
 .page-info-btn:hover { background: rgba(var(--veu), 0.06); color: var(--text); }
@@ -77,7 +80,7 @@
   --radius-input: 8px;
   --radius-pill: 999px;
   --shadow-gold: 0 4px 20px rgba(var(--gold-rgb),0.28);
-  --font-head: 'Playfair Display', serif;
+  --font-head: 'Inter Tight', 'Inter', system-ui, sans-serif;
   --font-body: 'Inter', system-ui, sans-serif;
 
   /*
@@ -115,9 +118,9 @@
   --chart-3: 197 37% 24%;
   --chart-4: 43 74% 66%;
   --chart-5: 27 87% 67%;
-  --font-heading: 'Playfair Display', serif;
+  --font-heading: 'Inter Tight', 'Inter', system-ui, sans-serif;
   --font-body: 'Inter', sans-serif;
-  --font-display: 'Playfair Display', serif;
+  --font-display: 'Inter Tight', 'Inter', system-ui, sans-serif;
   --font-mono: ui-monospace, monospace;
   --sidebar-background: 0 0% 9%;
   --sidebar-foreground: 0 0% 96%;
@@ -3479,3 +3482,6 @@ html, body { overscroll-behavior: none; }
   -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
   box-shadow: 0 8px 22px rgba(var(--gold-rgb), .38), inset 0 1px 0 rgba(255, 255, 255, .7);
 }
+
+/* Títulos com Inter Tight: um pouco mais apertados, para parecerem desenhados. */
+h1, h2, h3, h4, h5, .review-pop-title, .kpi .value, .login-welcome, .login-title { letter-spacing: -0.02em; }
