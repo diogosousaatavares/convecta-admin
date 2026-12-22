@@ -621,6 +621,7 @@ export default function Agenda() {
           onDefinicoes={() => setDefsAbertas(true)}
           foraDoHorario={foraDoHorario}
           setForaDoHorario={setForaDoHorario}
+          onArrastar={(a, hora) => { setReagendar(a); setNovaHora({ dia: a.date, hora, motivo: '' }); }}
           vistaMes={<AgendaMes date={date} appts={apptsDoMes} customers={data.customers} professionals={prosVisiveis} filtroPro={so || ''} onDia={(ds) => { setDate(ds); setMode('grid'); }} />}
         >
           {corpoLista}
@@ -1188,8 +1189,13 @@ export default function Agenda() {
 }
 /* 07/12/2026: a cliente escolhida não tem email — não recebe confirmação nem lembrete. */
 function AvisoSemEmail({ cliente }) {
+  /* 22/12/2026 (Diogo: «quero tudo premium»): uma linha discreta em vez de
+     uma caixa laranja. Com telemóvel os avisos seguem por WhatsApp; o email
+     junta-se só se ele quiser, num toque. */
   const [email, setEmail] = useState('');
   const [estado, setEstado] = useState('');
+  const [aberto, setAberto] = useState(false);
+  const temTel = !!(cliente.phone || '').replace(/\D/g, '');
   const gravar = async () => {
     const e = email.trim().toLowerCase();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) { setEstado('Esse email não parece certo.'); return; }
@@ -1197,15 +1203,25 @@ function AvisoSemEmail({ cliente }) {
     try { await dataService.updateCustomer(cliente.id, { email: e }); setEstado('gravado'); }
     catch (err) { setEstado(err.message || 'Não deu para gravar.'); }
   };
-  if (estado === 'gravado') return <div style={{ marginTop: 8, fontSize: 13.5, color: 'var(--success)', fontWeight: 600 }}>Email gravado ✓ — vai receber a confirmação e o lembrete.</div>;
+  if (estado === 'gravado') return <div className="sem-email sem-email-ok"><span className="sem-email-ico">✓</span><span>Email guardado. Vai receber a confirmação e o lembrete.</span></div>;
   return (
-    <div style={{ marginTop: 8, padding: '10px 12px', borderRadius: 10, background: 'rgba(245,158,11,0.10)', border: '1px solid rgba(245,158,11,0.45)', display: 'grid', gap: 8 }}>
-      <div style={{ fontSize: 13.5, lineHeight: 1.45 }}><b>{cliente.name || 'Esta cliente'} não tem email.</b> Não vai receber a confirmação nem o lembrete. Pede-lhe o email:</div>
-      <div style={{ display: 'flex', gap: 8 }}>
-        <input className="input" type="email" inputMode="email" placeholder="email@exemplo.com" value={email} onChange={e => { setEmail(e.target.value); setEstado(''); }} style={{ flex: 1, minWidth: 0 }} />
-        <button type="button" className="btn btn-primary btn-sm" disabled={estado === 'a gravar' || !email.trim()} onClick={gravar}>{estado === 'a gravar' ? 'A gravar…' : 'Gravar'}</button>
+    <div className={`sem-email${temTel ? '' : ' sem-email-aviso'}`}>
+      <div className="sem-email-linha">
+        <span className="sem-email-ico" aria-hidden="true">@</span>
+        <span className="sem-email-txt">
+          <b>Sem email</b>
+          <small>{temTel ? 'A confirmação e o lembrete seguem por WhatsApp.' : 'Sem email nem telemóvel, não recebe avisos.'}</small>
+        </span>
+        {!aberto && <button type="button" className="sem-email-btn" onClick={() => setAberto(true)}>Adicionar</button>}
       </div>
-      {estado && estado !== 'a gravar' && <div style={{ fontSize: 13, color: 'var(--error)' }}>{estado}</div>}
+      {aberto && (
+        <div className="sem-email-form">
+          <input className="input" type="email" inputMode="email" autoFocus placeholder="email@exemplo.com" value={email}
+            onChange={e => { setEmail(e.target.value); setEstado(''); }} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); gravar(); } }} />
+          <button type="button" className="sem-email-guardar" disabled={estado === 'a gravar' || !email.trim()} onClick={gravar}>{estado === 'a gravar' ? 'A guardar…' : 'Guardar'}</button>
+        </div>
+      )}
+      {estado && estado !== 'a gravar' && <div className="sem-email-erro">{estado}</div>}
     </div>
   );
 }

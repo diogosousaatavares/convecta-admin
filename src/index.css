@@ -3485,3 +3485,30 @@ html, body { overscroll-behavior: none; }
 
 /* Títulos com Inter Tight: um pouco mais apertados, para parecerem desenhados. */
 h1, h2, h3, h4, h5, .review-pop-title, .kpi .value, .login-welcome, .login-title { letter-spacing: -0.02em; }
+
+/* Arrastar marcação na agenda (22/12/2026): a hora nova numa pastilha de vidro. */
+.agm-bloco { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.agm-arrasto-hora {
+  position: absolute; top: 8px; right: 40px; z-index: 2; padding: 4px 10px; border-radius: 999px;
+  font-size: 13px; font-weight: 700; color: #111; font-variant-numeric: tabular-nums;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 78%, #fff), var(--gold));
+  border: 1px solid rgba(255,255,255,.6); box-shadow: 0 6px 16px rgba(var(--gold-rgb), .35);
+}
+
+/* Cliente sem email, na nova marcação (22/12/2026): discreto e premium. */
+.sem-email { margin-top: 8px; padding: 10px 10px 10px 12px; border-radius: 14px; background: var(--elevated); border: 1px solid var(--border); display: grid; gap: 10px; }
+.sem-email-linha { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.sem-email-ico { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; flex-shrink: 0; font-weight: 700; font-size: 15px; color: var(--text-sec); background: rgba(var(--veu), .06); }
+.sem-email-txt { display: grid; gap: 1px; flex: 1; min-width: 0; }
+.sem-email-txt b { font-size: 14px; font-weight: 600; color: var(--text); }
+.sem-email-txt small { font-size: 12.5px; color: var(--text-sec); line-height: 1.35; }
+.sem-email-btn { flex-shrink: 0; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: 999px; cursor: pointer; }
+.sem-email-form { display: flex; gap: 8px; }
+.sem-email-form .input { flex: 1; min-width: 0; margin: 0; }
+.sem-email-guardar { flex-shrink: 0; border: 1px solid rgba(255,255,255,.55); border-radius: 12px; padding: 0 16px; font: inherit; font-size: 14px; font-weight: 700; color: #111; cursor: pointer;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 78%, #fff), var(--gold)); box-shadow: 0 4px 12px rgba(var(--gold-rgb), .28), inset 0 1px 0 rgba(255,255,255,.6); }
+.sem-email-guardar:disabled { opacity: .5; box-shadow: none; }
+.sem-email-erro { font-size: 12.5px; color: var(--error); padding-left: 44px; }
+.sem-email-aviso .sem-email-ico { color: #B45309; background: rgba(245,158,11,.12); }
+.sem-email-ok { grid-template-columns: auto 1fr; align-items: center; font-size: 13.5px; color: var(--text); }
+.sem-email-ok .sem-email-ico { color: #15803D; background: rgba(22,163,74,.12); }

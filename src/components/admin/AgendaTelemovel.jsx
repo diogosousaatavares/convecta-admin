@@ -129,6 +129,7 @@ export default function AgendaTelemovel({
   vistaMes,
   foraDoHorario = false,
   setForaDoHorario,
+  onArrastar,
 }) {
   const data = useStore();
   const [proId, setProId] = useState(() => proInicial || professionals[0]?.id || '');
@@ -195,6 +196,57 @@ export default function AgendaTelemovel({
   const [comTransicao, setComTransicao] = useState(false);
   const faixa = useRef(null);
   const largura = () => faixa.current?.offsetWidth || 320;
+
+  /* ARRASTAR UMA MARCAÇÃO (22/12/2026, Diogo). Carregar sem mexer ~0,4 s:
+     a marcação levanta (vibra) e segue o dedo, a saltar de vaga em vaga.
+     Ao largar noutra hora abre o «Re-agendar» já com a hora nova — o
+     cliente é avisado como sempre. Mexer logo o dedo é rolar a agenda. */
+  const [mover, setMover] = useState(null);            // { id, dy }
+  const mov = useRef(null);
+  const coluna = useRef(null);
+  const ignorarClique = useRef(false);
+  useEffect(() => {
+    const el = coluna.current;
+    if (!el) return undefined;
+    // Enquanto se arrasta, a agenda não rola (só funciona com passive:false).
+    const travar = e => { if (mov.current?.ativo) e.preventDefault(); };
+    el.addEventListener('touchmove', travar, { passive: false });
+    return () => el.removeEventListener('touchmove', travar);
+  });
+  const toqueInicio = (a, e) => {
+    if (a.blocked || !onArrastar || a.status === 'completed') return;
+    const t = e.touches[0];
+    const m = { id: a.id, y0: t.clientY, x0: t.clientX, ativo: false, dy: 0 };
+    m.timer = setTimeout(() => {
+      m.ativo = true;
+      try { navigator.vibrate?.(12); } catch { /* sem vibração */ }
+      setMover({ id: a.id, dy: 0 });
+    }, 380);
+    mov.current = m;
+  };
+  const toqueMove = (e) => {
+    const m = mov.current; if (!m) return;
+    const t = e.touches[0];
+    if (!m.ativo) {
+      if (Math.abs(t.clientY - m.y0) > 8 || Math.abs(t.clientX - m.x0) > 8) { clearTimeout(m.timer); mov.current = null; }
+      return;
+    }
+    m.dy = t.clientY - m.y0;
+    setMover({ id: m.id, dy: Math.round(m.dy / SLOT_H) * SLOT_H });
+  };
+  const toqueFim = (a) => {
+    const m = mov.current; mov.current = null;
+    if (!m) return;
+    clearTimeout(m.timer);
+    if (!m.ativo) return;
+    ignorarClique.current = true; setTimeout(() => { ignorarClique.current = false; }, 400);
+    setMover(null);
+    const passos = Math.round(m.dy / SLOT_H);
+    if (!passos) return;
+    const ini = paraMinutos(a.startTime), dur = paraMinutos(a.endTime) - ini;
+    const novo = Math.max(abreMin, Math.min(fechaMin - dur, ini + passos * STEP));
+    if (novo !== ini) onArrastar(a, paraHoras(novo));
+  };
   const largar = (dx) => {
     const w = largura();
     if (Math.abs(dx) < 50) { setComTransicao(true); setArrasto(0); return; }
@@ -335,7 +387,7 @@ export default function AgendaTelemovel({
                   {horas.map(h => <div className="agm-hora" key={h} style={{ height: SLOT_H }}><span>{h}</span></div>)}
                 </div>
 
-                <div className="agm-coluna">
+                <div className="agm-coluna" ref={coluna}>
                   {horas.map((h, i) => (
                     <div
                       key={i}
@@ -379,9 +431,20 @@ export default function AgendaTelemovel({
                         className={`agm-bloco ${est.cor}${curto ? ' curto' : ''}`}
                         // 02/12/2026: o bloqueio fica por baixo das marcações (ver AgendaCalendar).
                         style={{ top: topo, height: alt, zIndex: a.blocked ? 1 : 2, ...(a.usaPack && !a.blocked ? { boxShadow: 'inset 4px 0 0 var(--gold)' } : null),
-                          ...(a.cor ? { background: `color-mix(in srgb, ${a.cor} 18%, var(--surface, #fff))`, borderColor: a.cor } : null) }}
-                        onClick={() => onSelect(a)}
+                          ...(a.cor ? { background: `color-mix(in srgb, ${a.cor} 18%, var(--surface, #fff))`, borderColor: a.cor } : null),
+                          ...(mover?.id === a.id ? { transform: `translateY(${mover.dy}px) scale(1.03)`, zIndex: 30, boxShadow: '0 18px 40px rgba(0,0,0,.22)', transition: 'transform 120ms ease, box-shadow 160ms ease' } : { transition: 'transform 180ms ease' }) }}
+                        onClick={() => { if (!ignorarClique.current) onSelect(a); }}
+                        onTouchStart={e => toqueInicio(a, e)}
+                        onTouchMove={toqueMove}
+                        onTouchEnd={() => toqueFim(a)}
+                        onTouchCancel={() => { const m = mov.current; if (m) clearTimeout(m.timer); mov.current = null; setMover(null); }}
+                        onContextMenu={e => { if (onArrastar) e.preventDefault(); }}
                       >
+                        {mover?.id === a.id && (() => {
+                          const ini = paraMinutos(a.startTime), dur = paraMinutos(a.endTime) - ini;
+                          const novo = Math.max(abreMin, Math.min(fechaMin - dur, ini + Math.round(mover.dy / SLOT_H) * STEP));
+                          return <span className="agm-arrasto-hora">{paraHoras(novo)}</span>;
+                        })()}
                         <span className="agm-bloco-barra" style={a.cor ? { background: a.cor } : undefined} />
                         <span className="agm-bloco-ico"><Icone size={18} /></span>
                         <span className="agm-bloco-hora">{a.startTime} – {a.endTime}</span>
