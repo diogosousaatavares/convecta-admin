@@ -3765,3 +3765,90 @@ html:not(.theme-light) .aviso-curto-btn { background: var(--gold); color: #111; 
 .cx-acao.perigo { color: #B91C1C; border-color: rgba(239,68,68,.35); background: rgba(239,68,68,.06); }
 @media (min-width: 1024px) { .cx-acoes { grid-column: 1 / -1; max-width: 520px; } }
 .cobrar-row { border-radius: 14px !important; }
+
+/* ══ TODAS AS JANELAS DO PAINEL (22/12/2026, Diogo: «o admin todo mais moderno») ══
+   Um só estilo: cantos redondos, título limpo, campos iguais, secções com
+   rótulo pequeno, sem textinhos de explicação por baixo dos campos, e os
+   botões empilhados — o principal em vidro amarelo, «Cancelar» em texto. */
+.modal { border-radius: 24px !important; box-shadow: 0 30px 80px rgba(0,0,0,.35); }
+.modal-head { padding: 18px 20px 14px !important; border-bottom: 0 !important; }
+.modal-head h2, .modal-head h3, .modal-head .modal-title { font-size: 19px; font-weight: 700; letter-spacing: -.02em; }
+.modal-head .btn-icon { width: 36px; height: 36px; border-radius: 999px; background: var(--elevated) !important; }
+.modal-body { padding: 4px 20px 20px !important; }
+.modal .field { margin-bottom: 14px; }
+.modal .label { font-size: 13px !important; font-weight: 600 !important; color: var(--text-sec) !important; margin-bottom: 6px; }
+.modal .input, .modal .select, .modal .textarea { border-radius: 12px !important; min-height: 48px; font-size: 16px; }
+.modal .textarea { min-height: 80px; }
+.modal .prod-sec { margin: 18px 0 8px !important; font-size: 12px !important; font-weight: 700 !important; letter-spacing: .08em; text-transform: uppercase; color: var(--text-ter) !important; display: flex; align-items: center; gap: 6px; }
+.modal .prod-sec:first-child { margin-top: 0 !important; }
+/* Os textinhos por baixo dos campos saem (o «i» de cada bloco explica). */
+.modal .field > .text-sm.text-sec, .modal .field > p.text-sec, .modal .field > .text-xs.text-sec { display: none !important; }
+/* Botões: empilhados, a largura toda. */
+.modal-foot { display: flex !important; flex-direction: column-reverse; gap: 6px !important; padding: 8px 20px 20px !important; border-top: 0 !important; }
+.modal .modal-body > .flex.gap-12:last-child, .modal .modal-body > .ag-detail-actions:last-child, .modal .modal-body > .flex:last-child:has(> .btn-primary) {
+  display: flex !important; flex-direction: column-reverse; gap: 6px !important; margin-top: 16px !important; }
+.modal-foot .btn, .modal .modal-body > .flex.gap-12:last-child .btn, .modal .modal-body > .ag-detail-actions:last-child .btn, .modal .modal-body > .flex:last-child:has(> .btn-primary) .btn {
+  width: 100% !important; min-height: 52px; border-radius: 14px !important; font-size: 16px !important; justify-content: center; }
+.modal-foot .btn-primary, .modal .modal-body > .flex.gap-12:last-child .btn-primary, .modal .modal-body > .ag-detail-actions:last-child .btn-primary, .modal .modal-body > .flex:last-child:has(> .btn-primary) .btn-primary {
+  color: #111 !important; border: 1px solid rgba(255,255,255,.55) !important;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 78%, #fff), var(--gold)) !important; box-shadow: 0 8px 22px rgba(var(--gold-rgb), .3) !important; }
+.modal-foot .btn-secondary, .modal-foot .btn-ghost:not(.btn-icon), .modal .modal-body > .flex.gap-12:last-child .btn-secondary, .modal .modal-body > .ag-detail-actions:last-child .btn-secondary, .modal .modal-body > .flex:last-child:has(> .btn-primary) .btn-secondary {
+  background: none !important; border: 0 !important; box-shadow: none !important; color: var(--text-sec) !important; min-height: 44px; font-weight: 600; }
+.modal-foot .btn-ghost.btn-icon { align-self: center; width: auto !important; min-height: 40px; color: #DC2626 !important; }
+/* As escolhas em cartões ficam compactas dentro das janelas. */
+.modal .tipo-opcao { min-height: 0 !important; padding: 12px !important; border-radius: 14px !important; }
+.modal .escolha-lista { border-radius: 14px; border: 1px solid var(--border); overflow: hidden; }
+.modal .escolha-row { min-height: 50px; padding: 0 14px !important; border-bottom: 1px solid var(--border); }
+.modal .escolha-row:last-child { border-bottom: 0; }
+.modal .nt-row { border-bottom: 1px solid var(--border); }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   O PAINEL TODO NO ESTILO NOVO (22/12/2026, Diogo: «faz a app inteira»)
+   Uma camada por cima de tudo, para as páginas que ainda não foram refeitas
+   uma a uma ficarem iguais às novas: cartões suaves, números limpos (sem os
+   ícones a fazer barulho), pastilhas e botões principais em vidro amarelo,
+   campos e tabelas arrumados.
+   ══════════════════════════════════════════════════════════════════════════ */
+.admin-content .page-head h1 { font-family: var(--font-head); font-size: 28px; font-weight: 700; letter-spacing: -.03em; }
+.admin-content .page-head p { font-size: 14.5px; color: var(--text-sec); }
+.admin-content .card { border-radius: 18px; box-shadow: 0 6px 20px rgba(0,0,0,.035); }
+.admin-content .card:hover { transform: none; }
+.admin-content .card-pad h3 { font-size: 16px !important; font-weight: 650; letter-spacing: -.01em; }
+/* Números (KPI): rótulo pequeno em cima, número grande, sem ícone. */
+.admin-content .kpi-grid { gap: 10px; margin-bottom: 18px; }
+.admin-content .kpi { padding: 16px 18px !important; display: grid; gap: 6px; align-content: start; }
+.admin-content .kpi .icon { display: none !important; }
+.admin-content .kpi .label { font-size: 13px; color: var(--text-sec); font-weight: 500; margin: 0; }
+.admin-content .kpi .value { font-family: var(--font-head); font-size: 24px !important; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+.admin-content .kpi .value.gold { color: var(--text) !important; }
+@media (max-width: 767px) { .admin-content .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } .admin-content .kpi .value { font-size: 21px !important; } }
+/* Botão principal das páginas: vidro amarelo (igual ao das janelas). */
+.admin-content .btn-primary, html.theme-light .admin-content .btn-primary {
+  color: #111 !important; border: 1px solid rgba(255,255,255,.55) !important; border-radius: 12px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 78%, #fff), var(--gold)) !important;
+  box-shadow: 0 6px 16px rgba(var(--gold-rgb), .26) !important; }
+.admin-content .btn-primary:hover:not(:disabled) { filter: brightness(1.03); }
+.admin-content .btn-secondary { border-radius: 12px; }
+.admin-content .btn-danger { border-radius: 12px; }
+/* Pastilhas, separadores e períodos: o escolhido em amarelo. */
+.admin-content .chip { border-radius: 12px; font-weight: 600; font-size: 14px; }
+.admin-content .chip.active, html.theme-light .admin-content .chip.active { color: #111 !important; border-color: transparent !important;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 78%, #fff), var(--gold)) !important; }
+.admin-content .period-tabs { border-radius: 14px; padding: 4px; gap: 4px; }
+.admin-content .period-tabs button { border-radius: 10px; }
+.admin-content .period-tabs button.active { color: #111 !important; background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 78%, #fff), var(--gold)) !important; }
+.fam-tab { border-radius: 12px !important; font-weight: 600; }
+.fam-tab.active { color: #111 !important; background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 78%, #fff), var(--gold)) !important; border-color: transparent !important; box-shadow: 0 3px 10px rgba(var(--gold-rgb), .25); }
+/* Campos. */
+.admin-content .input, .admin-content .select, .admin-content .textarea { border-radius: 12px; }
+.admin-content .input:focus, .admin-content .select:focus, .admin-content .textarea:focus { border-color: rgba(var(--gold-rgb), .8); box-shadow: 0 0 0 3px rgba(var(--gold-rgb), .18); outline: none; }
+/* Tabelas (computador): cabeçalho discreto, linhas com ar. */
+.admin-content .table th { font-size: 12px; letter-spacing: .06em; color: var(--text-ter); font-weight: 700; padding: 10px 14px; }
+.admin-content .table td { padding: 12px 14px; }
+.admin-content .table tbody tr:hover { background: rgba(var(--veu), .025); }
+/* Selos. */
+.admin-content .badge { border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: .01em; }
+/* Títulos de secção pequenos e iguais em todo o lado. */
+.admin-content .nt-titulo, .admin-content .prod-sec { font-size: 12px !important; font-weight: 700 !important; letter-spacing: .08em !important; text-transform: uppercase; color: var(--text-ter) !important; }
+/* Estados vazios mais calmos. */
+.admin-content .empty-state svg { opacity: .5; }

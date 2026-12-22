@@ -1,3 +1,4 @@
+import Toggle from '@/components/admin/Toggle';
 import React, { useMemo, useState } from 'react';
 import { Scissors, Plus, Pencil, Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -274,20 +275,16 @@ export default function Services() {
         </div>
         {!form.extra && !form.orcamento && (
           <div className="field">
-            <label className="label">Último início do dia <span className="text-sec" style={{ fontWeight: 400 }}>(opcional)</span></label>
+            <label className="label">Último início do dia</label>
             <input className="input" type="time" value={form.ultimaHora || ''} onChange={e => setForm({ ...form, ultimaHora: e.target.value })} style={{ maxWidth: 160 }} />
             <div className="text-sm text-sec" style={{ marginTop: 4 }}>
               Para serviços longos, como um balayage: depois desta hora o cliente já não o consegue marcar. Vazio = até ao fecho.
             </div>
           </div>
         )}
-        {!form.extra && <div className="field">
+        {!form.extra && categorias.length > 0 && <div className="field">
           <label className="label">Categoria</label>
-          {categorias.length === 0 ? (
-            <p className="text-sec text-sm" style={{ margin: '4px 0 0', lineHeight: 1.6 }}>
-              Ainda não criaste categorias. <Link to="/admin/servicos/categorias" className="text-gold">Cria-as aqui</Link> para arrumares os serviços — o cliente vê-os pela mesma ordem.
-            </p>
-          ) : (
+          {categorias.length === 0 ? null : (
             <select className="select" value={form.category || ''} onChange={e => setForm({ ...form, category: e.target.value })}>
               <option value="">Sem categoria</option>
               {categorias.map(c => <option key={c} value={c}>{c}</option>)}
@@ -329,10 +326,8 @@ export default function Services() {
             </div>
           </div>
         )}
-        <div className="flex gap-24 mt-16">
-          <label className="flex items-center gap-8 text-sm"><input type="checkbox" checked={form.isActive} onChange={e => setForm({ ...form, isActive: e.target.checked })} /> Ativo</label>
-          <label className="flex items-center gap-8 text-sm"><input type="checkbox" checked={form.isPopular} onChange={e => setForm({ ...form, isPopular: e.target.checked })} /> Popular</label>
-        </div>
+        <div className="nt-row" style={{ padding: '10px 0' }}><span className="nt-txt"><b>Ativo</b></span><Toggle checked={!!form.isActive} onChange={() => setForm(f => ({ ...f, isActive: !f.isActive }))} /></div>
+        <div className="nt-row" style={{ padding: '10px 0', borderBottom: 0 }}><span className="nt-txt"><b>Popular</b></span><Toggle checked={!!form.isPopular} onChange={() => setForm(f => ({ ...f, isPopular: !f.isPopular }))} /></div>
       </Modal>
 
       <Modal open={!!deleteTarget} onClose={() => setDeleteTarget(null)} title="Eliminar serviço"
