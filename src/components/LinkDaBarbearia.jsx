@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Copy, Check, ExternalLink, Share2 } from 'lucide-react';
+import { Copy, Check, ExternalLink, Share2, Pencil } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { useStore } from '@/hooks/useStore';
 import dataService from '@/lib/dataService';
 import { DOMINIO_BASE } from '@/lib/designService';
 import { eMisto, lados, nomeDoLado } from '@/lib/nicho';
@@ -24,6 +26,7 @@ export default function LinkDaBarbearia() {
   const [copiado, setCopiado] = useState(false);
   const [copiadoLado, setCopiadoLado] = useState('');
   const grupo = useGrupo();
+  const { isProfissional } = useStore();
   const [porta] = usePorta();
 
   useEffect(() => {
@@ -89,6 +92,12 @@ export default function LinkDaBarbearia() {
       <a className="link-faixa-ico" href={url} target="_blank" rel="noreferrer" aria-label="Abrir o site">
         <ExternalLink size={15} />
       </a>
+      {/* 22/12/2026 (Diogo): editar a página da app logo daqui. */}
+      {!isProfissional && (
+        <Link className="link-faixa-ico" to="/admin/o-meu-site" aria-label="Editar a página">
+          <Pencil size={15} />
+        </Link>
+      )}
     </div>
     {/* O link principal pergunta qual dos lados; estes abrem já num deles.
         Para a bio de um Instagram só do salão, por exemplo (12/10/2026). */}

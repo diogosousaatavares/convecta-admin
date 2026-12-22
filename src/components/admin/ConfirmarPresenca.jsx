@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { UserCheck, UserX, Clock } from 'lucide-react';
 import { useStore } from '@/hooks/useStore';
@@ -111,13 +112,13 @@ export default function ConfirmarPresenca() {
 
   return (
     <>
-      {pendentes.length > 0 && !mostrar && !cobrar && (
+      {pendentes.length > 0 && !mostrar && !cobrar && location.pathname !== '/admin/mais' && (
         <button type="button" className="presenca-pilula" onClick={() => setVerPendentes(true)}>
           <Clock size={15} /> {pendentes.length} {pendentes.length === 1 ? 'marcação por registar' : 'marcações por registar'}
         </button>
       )}
 
-      {verPendentes && !mostrar && !cobrar && (
+      {verPendentes && !mostrar && !cobrar && createPortal(
         <div className="presenca-fundo" onClick={() => setVerPendentes(false)}>
           <div className="presenca-caixa" onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Marcações por registar">
             <h2>Por registar</h2>
@@ -132,10 +133,10 @@ export default function ConfirmarPresenca() {
             </div>
             <button type="button" className="presenca-saltar" onClick={() => setVerPendentes(false)}>Fechar</button>
           </div>
-        </div>
+        </div>, document.body
       )}
 
-      {mostrar && (
+      {mostrar && createPortal(
         <div className="presenca-fundo presenca-bloqueia">
           <div className="presenca-caixa" role="alertdialog" aria-modal="true" aria-labelledby="presenca-t">
             <div className="presenca-etiqueta">Fim do serviço{porRegistar.length > 1 ? ` · ${porRegistar.length} por registar` : ''}</div>
@@ -150,7 +151,7 @@ export default function ConfirmarPresenca() {
             </div>
             <button type="button" className="presenca-saltar" disabled={aGravar} onClick={() => saltar(atual)}>Saltar por agora</button>
           </div>
-        </div>
+        </div>, document.body
       )}
 
       <CheckoutModal
@@ -164,7 +165,8 @@ export default function ConfirmarPresenca() {
       />
 
       <style>{`
-        .presenca-fundo { position: fixed; inset: 0; z-index: 9000; background: rgba(0,0,0,.62); backdrop-filter: blur(4px); display: grid; place-items: center; padding: 18px; }
+        /* 22/12/2026: passa 40px para lá de cada borda — o desfoque não deixa a faixa clara em cima (atrás das horas) — e cobre também a barra de baixo. */
+        .presenca-fundo { position: fixed; inset: -40px; z-index: 9000; background: rgba(0,0,0,.62); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); display: grid; place-items: center; padding: 58px; }
         .presenca-caixa { width: 100%; max-width: 420px; background: var(--surface, #141210); color: var(--text, #EDE8DF); border: 1px solid var(--border, rgba(255,255,255,.1)); border-radius: 20px; padding: 22px 20px 16px; box-shadow: 0 24px 60px rgba(0,0,0,.5); display: grid; gap: 10px; }
         .presenca-caixa h2 { margin: 0; font-size: 22px; line-height: 1.2; }
         .presenca-etiqueta { font-size: 12px; font-weight: 700; color: var(--gold, #C9A227); letter-spacing: .02em; }
@@ -178,7 +180,7 @@ export default function ConfirmarPresenca() {
         .presenca-lista { display: grid; gap: 8px; max-height: 50vh; overflow: auto; }
         .presenca-linha { text-align: left; display: grid; gap: 2px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border, rgba(255,255,255,.1)); background: transparent; color: inherit; font: inherit; cursor: pointer; }
         .presenca-linha span { font-size: 13px; color: var(--text-sec, #A8A29E); }
-        .presenca-pilula { position: fixed; right: 16px; bottom: calc(86px + env(safe-area-inset-bottom, 0px)); z-index: 8000; display: inline-flex; align-items: center; gap: 8px; padding: 11px 16px; border-radius: 999px; border: 0; background: #F59E0B; color: #1a1408; font: inherit; font-size: 14px; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,.35); cursor: pointer; }
+        .presenca-pilula { position: fixed; right: 16px; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); z-index: 8000; display: inline-flex; align-items: center; gap: 8px; padding: 11px 16px; border-radius: 999px; border: 0; background: #F59E0B; color: #1a1408; font: inherit; font-size: 14px; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,.35); cursor: pointer; }
         @media (min-width: 900px) { .presenca-pilula { bottom: 24px; } }
       `}</style>
     </>

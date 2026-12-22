@@ -303,12 +303,16 @@ function BarraDeBaixo({ aberto }) {
   /* Activo pelo inicio do endereco: dentro da Agenda ha Marcacoes, Encaixes
      e Bloqueios, e todos continuam a ser «Hoje». */
   const activo = (to) => location.pathname === to || location.pathname.startsWith(to + '/');
+  /* A lente (22/12/2026, «Glass Lens»): um vidro que desliza para o separador tocado. */
+  const iAct = itens.findIndex(b => activo(b.to));
+  const idx = iAct < 0 ? itens.length : iAct;
   /* Pendurada directamente no <body> (15/10/2026): assim nenhum embrulho da
      pagina (animacao, overflow, transform) pode mudar o sitio dela. No
      iPhone ficava a meio do ecra depois de rolar — a frente de clientes. */
   return createPortal(
     <nav className={`bnav${aberto ? ' bnav-escondida' : ''}`} aria-label="Principal"
-      style={itens.length !== BAIXO.length ? { gridTemplateColumns: `repeat(${itens.length + 1}, 1fr)` } : undefined}>
+      style={{ '--n': itens.length + 1, '--i': idx, ...(itens.length !== BAIXO.length ? { gridTemplateColumns: `repeat(${itens.length + 1}, 1fr)` } : {}) }}>
+      <span className="bnav-lente" aria-hidden="true" />
       {itens.map(b => (
         /* 23/10/2026: a Agenda é o botão principal — o ícone vive numa bola
            amarela, levantada, para se ver e tocar sem procurar. */

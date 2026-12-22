@@ -3386,3 +3386,47 @@ html, body { overscroll-behavior: none; }
 .ag-tel-num { order: -1; align-self: center; margin-right: 4px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text-sec); font-size: 14px; }
 /* igual ao símbolo que o Diogo mandou: verde sobre branco */
 .ag-ico-btn.whats { background: transparent; color: #25D366; }
+
+/* ── 22/12/2026 (Diogo) ─────────────────────────────────────────────────
+   1) O topo preso: quem rola no telemóvel é a .admin-layout, e o «contain»
+      ainda deixava o elástico do iPhone arrastar a barra de cima. */
+@media (max-width: 767px) {
+  .admin-layout { overscroll-behavior: none; }
+}
+/* 2) A barra de baixo «Glass Lens»: flutua, é de vidro, e uma lente desliza
+      para o separador activo. */
+@media (max-width: 767px) {
+  .bnav {
+    left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    padding: 6px; border-radius: 26px;
+    background: color-mix(in srgb, var(--surface) 72%, transparent);
+    -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6);
+    border: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
+    border-top: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .14), inset 0 1px 0 rgba(255, 255, 255, .18);
+  }
+  .bnav-lente {
+    position: absolute; top: 6px; bottom: 6px; left: 6px; z-index: 0; pointer-events: none;
+    width: calc((100% - 12px) / var(--n, 5));
+    transform: translateX(calc(100% * var(--i, 0)));
+    transition: transform 420ms cubic-bezier(.34, 1.36, .5, 1);
+  }
+  .bnav-lente::before {
+    content: ''; position: absolute; inset: 0 4px; border-radius: 20px;
+    background: color-mix(in srgb, var(--text) 7%, transparent);
+    border: 1px solid color-mix(in srgb, var(--text) 14%, transparent);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 4px 14px rgba(0, 0, 0, .10);
+  }
+  .bnav-item { position: relative; z-index: 1; min-height: 54px; transition: color 220ms ease; }
+  .bnav-item svg { transition: transform 220ms ease; }
+  .bnav-item.activo { color: var(--gold-tinta); }
+  .bnav-item.activo svg { transform: scale(1.06); }
+  /* A Agenda deixa de ser a bola levantada: agora quem destaca é a lente. */
+  .bnav-principal svg { width: 21px; height: 21px; padding: 0; margin-top: 0; border-radius: 0; background: none; color: currentColor; box-shadow: none !important; stroke-width: 2; }
+  .bnav-principal span { font-weight: 600; color: inherit; }
+  .bnav-principal.activo span { font-weight: 700; }
+  .admin-layout .admin-content { padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+  .bnav-lente { transition: none; }
+}
