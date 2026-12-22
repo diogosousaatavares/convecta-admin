@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { createPortal } from 'react-dom';
 import { ChevronRight, LogOut, Wallet, Rocket, CreditCard, Bell, LifeBuoy, PlaySquare, Check, MessageCircle, Phone, Gift, Puzzle, Building2 } from 'lucide-react';
 import AdminLayout, { gruposPara, caminhoDaSeccao } from '@/components/AdminLayout';
 import Caixas, { CSS_CAIXAS } from '@/components/admin/Caixas';
@@ -93,7 +94,14 @@ export default function Mais() {
   return (
     <AdminLayout>
       <style dangerouslySetInnerHTML={{ __html: CSS + CSS_CAIXAS }} />
-      <div className="mais">
+      {/* 22/12/2026 (Diogo): o fundo animado do Menu (ondas claras com o fio
+          amarelo). Fica no <body>, por trás de tudo; só no modo claro. */}
+      {createPortal(
+        <video className="mais-fundo" src="/menu/fundo-menu.mp4" poster="/menu/fundo-menu.jpg"
+          autoPlay muted loop playsInline aria-hidden="true" />,
+        document.body,
+      )}
+      <div className="mais mais-vidro">
 
         <header className="mais-topo">
           {data.business?.logoUrl
@@ -242,6 +250,35 @@ button.mais-linha { width: 100%; background: none; border: 0; border-bottom: 1px
 .mais-rodape {
   text-align: center; font-size: 13px; color: var(--text-ter); padding: 20px 0 6px;
 }
+
+/* ── O fundo animado e os azulejos de vidro (22/12/2026) ── */
+.mais-fundo { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; pointer-events: none; display: none; }
+html.theme-light .mais-fundo { display: block; }
+@media (prefers-reduced-motion: reduce) { html.theme-light .mais-fundo { display: none; } html.theme-light body:has(.mais-vidro) { background: #EEEEF1 url(/menu/fundo-menu.jpg) center / cover no-repeat fixed; } }
+/* O que está por cima fica transparente para o fundo se ver. */
+html.theme-light body:has(.mais-vidro) #root,
+html.theme-light body:has(.mais-vidro) .admin-layout,
+html.theme-light body:has(.mais-vidro) .admin-content,
+html.theme-light body:has(.mais-vidro) .pagina-desliza { background: transparent !important; }
+html.theme-light body:has(.mais-vidro)::before { display: none; }
+/* A barra de cima também em vidro, neste ecrã. */
+html.theme-light body:has(.mais-vidro) .admin-topbar {
+  background: rgba(255, 255, 255, .55) !important; border-bottom-color: rgba(255, 255, 255, .6) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6);
+}
+/* Vidro: os azulejos, a caixa do link e a bola do logo. */
+html.theme-light .mais-vidro .cx-azulejos .cx,
+html.theme-light .mais-vidro .mais-link .link-faixa,
+html.theme-light .mais-vidro .mais-logo,
+html.theme-light .mais-vidro .mais-topo .avatar {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .62), rgba(255, 255, 255, .38)) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.7); backdrop-filter: blur(18px) saturate(1.7);
+  border: 1px solid rgba(255, 255, 255, .75) !important;
+  box-shadow: 0 10px 28px rgba(20, 20, 30, .07), inset 0 1px 0 rgba(255, 255, 255, .95) !important;
+}
+html.theme-light .mais-vidro .cx-azulejos .cx { border-radius: 20px; transition: transform 160ms ease, background 200ms ease; }
+html.theme-light .mais-vidro .cx-azulejos .cx:active { transform: scale(.97); background: rgba(255, 255, 255, .75) !important; }
+html.theme-light .mais-vidro .mais-link .link-faixa-ico { background: rgba(255, 255, 255, .5); border-color: rgba(255, 255, 255, .8); }
 
 /* No computador o menu do lado já mostra tudo: esta página existe para o
    telemóvel, mas se alguém lá chegar não pode estar partida. */
