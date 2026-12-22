@@ -1,4 +1,5 @@
 import dataService, { agendaDaBarbearia } from '@/lib/dataService';
+import { quemVem, primeiroNome } from '@/lib/paraOutro';
 import React from 'react';
 import { useStore } from '@/hooks/useStore';
 import { todayStr } from '@/lib/format';
@@ -256,7 +257,7 @@ export default function AgendaCalendar({ date, appts, professionals, services, c
                             {a.startTime} · {svc?.name}{curto ? ' ·' : ''}
                           </div>
                           <div className="ag-b-cliente">
-                            <span className="ag-b-name">{cust?.name || '—'}</span>
+                            <span className="ag-b-name">{(() => { const q = quemVem(a, customers); return <>{q.vem?.nome || '—'}{q.marcou && <span className="por-outro">por {primeiroNome(q.marcou.nome)}</span>}</>; })()}</span>
                             <IndicadoresCliente appt={a} cliente={cust} data={data} />
                           </div>
                         </>

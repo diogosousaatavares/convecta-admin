@@ -15,6 +15,7 @@ import { useToast } from '@/components/ui/ToastContext';
 import { esticar, FORA_INI, FORA_FIM } from '@/components/admin/AgendaCalendar';
 import { diaEspecial } from '@/lib/feriados';
 import { useDestaque, mesmoNome, irPara, PISCA_MS } from '@/lib/destaque';
+import { quemVem, primeiroNome } from '@/lib/paraOutro';
 
 /* A barra da confirmação automática (23/10/2026). A mesma regra que está em
    Parâmetros e em Marcações: `params.autoConfirm`, ligada por omissão. */
@@ -521,7 +522,7 @@ export default function AgendaTelemovel({
                         </span>
                         {!a.blocked && (
                           <span className="agm-bloco-cli">
-                            {cli?.name || '—'}
+                            {(() => { const q = quemVem(a, customers); return <>{q.vem?.nome || '—'}{q.marcou && <span className="por-outro">por {primeiroNome(q.marcou.nome)}</span>}</>; })()}
                             <IndicadoresCliente appt={a} cliente={cli} data={data} />
                           </span>
                         )}

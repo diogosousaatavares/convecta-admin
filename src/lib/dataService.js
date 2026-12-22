@@ -634,6 +634,9 @@ function apptFromRow(row) {
     // Marcacao paga com um corte de um pack (PACK_MENSAL.sql). O corte foi
     // pago na venda do pack; aqui ja nao ha nada a cobrar.
     usaPack: m.usaPack === true,
+    // Marcada para outra pessoa (ver lib/paraOutro.js).
+    paraOutro: m.paraOutro || null,
+    marcadoPor: m.marcadoPor || null,
     pacoteId: m.pacoteId || null,
     packDevolvido: m.packDevolvido === true,
     // Extras juntos a marcacao (servicos que nao ocupam tempo e produtos).

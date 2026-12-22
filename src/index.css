@@ -3943,3 +3943,18 @@ html:not(.theme-light) .aviso-curto-btn { background: var(--gold); color: #111; 
 @media (prefers-reduced-motion: reduce) {
   .agm-bloco.destaque, .av-linha.destaque { animation: none; box-shadow: 0 0 0 3px var(--gold); }
 }
+
+/* Marcação para outra pessoa (22/12/2026): quem vem e quem marcou. */
+.por-outro {
+  display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; vertical-align: 1px;
+  font-size: 11.5px; font-weight: 700; letter-spacing: .01em; white-space: nowrap;
+  background: rgba(var(--gold-rgb, 248,207,0), .22); color: var(--text);
+}
+.ag-pessoas { display: grid; gap: 8px; margin-bottom: 6px; }
+.ag-pessoa { display: flex; align-items: center; gap: 8px; padding: 12px 12px 12px 14px; border-radius: 16px; background: rgba(var(--veu, 0,0,0), .04); }
+.ag-pessoas.duas .ag-pessoa:first-child { background: rgba(var(--gold-rgb, 248,207,0), .12); }
+.ag-pessoa-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.ag-pessoa-rot { font-size: 12px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--text-ter, var(--text-sec)); }
+.ag-pessoa-nome { font-weight: 700; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ag-pessoa-tel { font-size: 14px; color: var(--text-sec); font-variant-numeric: tabular-nums; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ag-pessoa .ag-ico-btn { width: 42px; height: 42px; }

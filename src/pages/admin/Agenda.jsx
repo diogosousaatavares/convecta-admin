@@ -13,6 +13,7 @@ import DefinicoesDaAgenda from '@/components/admin/DefinicoesDaAgenda';
 import AgendaSidebar from '@/components/admin/AgendaSidebar';
 import FaixaDias from '@/components/admin/FaixaDias';
 import AgendaTelemovel from '@/components/admin/AgendaTelemovel';
+import { quemVem } from '@/lib/paraOutro';
 import { Card, Badge, Avatar, Button, EmptyState, Modal } from '@/components/ui';
 import dataService from '@/lib/dataService';
 import { useToast } from '@/components/ui/ToastContext';
@@ -874,25 +875,33 @@ export default function Agenda() {
               </>
             ) : (
               <>
-                <div className="ag-detail-row"><span className="l">Cliente</span><span className="v">{selCust?.name || '—'}</span></div>
-                {/* 23/11/2026 (a Dulce): o contacto à mão, para ligar sem ir à ficha. */}
+                {/* 22/12/2026 (Diogo): marcação para outra pessoa — quem vem e
+                    quem marcou, cada um com o seu contacto. */}
                 {(() => {
-                  const tel = String(selCust?.phone || '').replace(/[^\d+]/g, '');
-                  const email = selCust?.email || '';
-                  if (!tel && !email) return <div className="ag-detail-row"><span className="l">Contacto</span><span className="v text-sec">Sem telemóvel nem email na ficha</span></div>;
-                  const wa = tel ? `https://wa.me/${tel.replace(/^\+/, '').replace(/^(9\d{8})$/, '351$1')}` : '';
-                  return (
-                    <div className="ag-detail-row ag-contacto">
-                      <span className="l">Contacto</span>
-                      <span className="v" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-                        {/* 17/12/2026 (Diogo): só ícones — ligar (preto) e WhatsApp (verde). */}
-                        {tel && <a className="ag-ico-btn ligar" href={`tel:${tel}`} aria-label={`Ligar para ${selCust.phone}`} title={selCust.phone}><Phone size={20} /></a>}
-                        {tel && <a className="ag-ico-btn whats" href={wa} target="_blank" rel="noopener noreferrer" aria-label="Abrir no WhatsApp" title="WhatsApp">
+                  const { vem, marcou } = quemVem(selAppt, data.customers);
+                  const linha = (rotulo, p, chave) => {
+                    const tel = String(p?.tel || '').replace(/[^\d+]/g, '');
+                    const wa = tel ? `https://wa.me/${tel.replace(/^\+/, '').replace(/^(9\d{8})$/, '351$1')}` : '';
+                    return (
+                      <div className="ag-pessoa" key={chave}>
+                        <div className="ag-pessoa-txt">
+                          <span className="ag-pessoa-rot">{rotulo}</span>
+                          <span className="ag-pessoa-nome">{p?.nome || '—'}</span>
+                          {tel ? <span className="ag-pessoa-tel">{p.tel}</span>
+                            : p?.email ? <a className="ag-pessoa-tel" href={`mailto:${p.email}`}>{p.email}</a>
+                            : <span className="ag-pessoa-tel">Sem contacto</span>}
+                        </div>
+                        {tel && <a className="ag-ico-btn ligar" href={`tel:${tel}`} aria-label={`Ligar para ${p.nome}`}><Phone size={19} /></a>}
+                        {tel && <a className="ag-ico-btn whats" href={wa} target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp de ${p.nome}`}>
                           <svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.66 15L2 22l5.13-1.3A10 10 0 1 0 12 2Zm0 1.8a8.2 8.2 0 1 1-4.3 15.18l-.3-.18-3.02.77.8-2.94-.2-.32A8.2 8.2 0 0 1 12 3.8Z"/><path fill="currentColor" d="M9.1 7.3c-.2-.45-.4-.46-.6-.47h-.5a1 1 0 0 0-.72.34 3 3 0 0 0-.95 2.24c0 1.32.97 2.6 1.1 2.78.14.18 1.87 2.98 4.6 4.06 2.27.9 2.73.72 3.22.67.5-.04 1.6-.65 1.82-1.28.23-.63.23-1.17.16-1.28-.07-.11-.25-.18-.52-.32l-1.82-.9c-.25-.09-.43-.13-.61.14-.18.27-.7.89-.86 1.07-.16.18-.32.2-.59.07a7.4 7.4 0 0 1-2.18-1.35 8.2 8.2 0 0 1-1.5-1.88c-.16-.27 0-.41.12-.55l.4-.47c.14-.16.18-.27.27-.45.09-.18.05-.34-.02-.47l-.8-1.95Z"/></svg>
                         </a>}
-                        {tel && <span className="ag-tel-num">{selCust.phone}</span>}
-                        {!tel && email && <a className="btn btn-secondary btn-sm" href={`mailto:${email}`}>{email}</a>}
-                      </span>
+                      </div>
+                    );
+                  };
+                  return (
+                    <div className={`ag-pessoas${marcou ? ' duas' : ''}`}>
+                      {linha(marcou ? 'Vem' : 'Cliente', vem, 'vem')}
+                      {marcou && linha('Marcado por', marcou, 'marcou')}
                     </div>
                   );
                 })()}
