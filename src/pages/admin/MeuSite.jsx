@@ -1368,16 +1368,21 @@ export function DesignTab({biz,onGuardado,demo=false,soPrevia=false}){
    * de sempre: controlos a esquerda, telemovel fixo a direita.
    */
   if(telemovel&&!demo){
+    /* 22/12/2026 (Diogo: «muito confuso»): oito separadores passaram a quatro.
+       Tudo o que muda o aspeto (estilos, tema, cores, fundo, letra) vive em
+       «Aspeto», com pastilhas por cima dentro da gaveta. */
+    const VISUAL=[{id:'sugestao',l:'Estilos'},{id:'cabecalho',l:'Tema'},{id:'cores',l:'Cores'},{id:'fundo',l:'Fundo'},{id:'tipo',l:'Letra'}]
+    const eVisual=VISUAL.some(v=>v.id===painel)
     const ABAS=[
-      {id:'cabecalho',l:'Tema',I:LayoutTemplate},{id:'marca',l:'Logótipo',I:ImagemIco},{id:'sugestao',l:'Estilos',I:Sparkles},{id:'cores',l:'Cores',I:Palette},
-      {id:'fundo',l:'Fundo',I:Waves},{id:'tipo',l:'Letra',I:Type},{id:'info',l:'Conteúdo',I:LayoutList},{id:'galeria',l:'Fotos',I:Images},
+      {id:'aspeto',l:'Aspeto',I:Palette},{id:'marca',l:'Logótipo',I:ImagemIco},{id:'info',l:'Conteúdo',I:LayoutList},{id:'galeria',l:'Fotos',I:Images},
     ]
     // O telemovel inteiro tem de caber entre a barra de cima (56), a linha do
     // Publicar (48), o «Tocar para mudar» (36) e a barra do editor (66).
     // A altura do desenho e ~2,1 vezes a largura.
     const larguraEditor=Math.max(190,Math.min(larguraPrevia,Math.floor(((typeof window!=='undefined'?window.innerHeight:780)-230)/2.1),300))
-    const abrir=id=>{setPainel(id);setGaveta(true);try{window.scrollTo({top:0,behavior:'smooth'})}catch{}}
-    const rotulo=ABAS.find(a=>a.id===painel)?.l||''
+    const abrir=id=>{setPainel(id==='aspeto'?(eVisual?painel:'sugestao'):id);setGaveta(true);try{window.scrollTo({top:0,behavior:'smooth'})}catch{}}
+    const rotulo=eVisual?'Aspeto':(ABAS.find(a=>a.id===painel)?.l||'')
+    const abaOn=a=>gaveta&&(a.id==='aspeto'?eVisual:painel===a.id)
     return(
       <div className="ms">
         <style dangerouslySetInnerHTML={{__html:CSS_MS}}/>
@@ -1423,8 +1428,8 @@ export function DesignTab({biz,onGuardado,demo=false,soPrevia=false}){
 
         <div className="ms-barra" data-tour="site-separadores">
           {ABAS.map(a=>(
-            <button key={a.id} type="button" className={gaveta&&painel===a.id?'on':''} onClick={()=>abrir(a.id)}>
-              <a.I size={21} strokeWidth={gaveta&&painel===a.id?2.4:1.9}/><span>{a.l}</span>
+            <button key={a.id} type="button" className={abaOn(a)?'on':''} onClick={()=>abrir(a.id)}>
+              <a.I size={21} strokeWidth={abaOn(a)?2.4:1.9}/><span>{a.l}</span>
             </button>
           ))}
         </div>
@@ -1437,6 +1442,11 @@ export function DesignTab({biz,onGuardado,demo=false,soPrevia=false}){
                 <b>{rotulo}</b>
                 <button type="button" aria-label="Fechar" onClick={()=>setGaveta(false)}>✕</button>
               </div>
+              {eVisual&&(
+                <div className="ms-sub">
+                  {VISUAL.map(v=><button key={v.id} type="button" className={painel===v.id?'on':''} onClick={()=>setPainel(v.id)}>{v.l}</button>)}
+                </div>
+              )}
               <div className="ms-gaveta-corpo">{paineis}</div>
             </div>
           </>
@@ -1759,4 +1769,27 @@ const CSS_MS=`
 .ms-gaveta .mt-grelha { display: flex; overflow-x: auto; gap: 10px; padding: 4px 2px 6px; scroll-snap-type: x proximity; scrollbar-width: none; }
 .ms-gaveta .mt-grelha::-webkit-scrollbar { display: none; }
 .ms-gaveta .mt-opcao { flex: 0 0 92px; scroll-snap-align: start; }
+
+/* 22/12/2026: o editor com o mesmo desenho do resto (vidro, amarelo, limpo). */
+.ms-topo { padding: 4px 0; }
+.ms-estado { display: inline-flex; align-items: center; gap: 8px; }
+.ms-estado::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #22C55E; }
+.ms-estado.por::before { background: var(--gold); box-shadow: 0 0 0 4px rgba(var(--gold-rgb), .2); }
+.ms-publicar { color: #111 !important; border: 1px solid rgba(255,255,255,.55) !important; background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 78%, #fff), var(--gold)) !important; box-shadow: 0 6px 16px rgba(var(--gold-rgb), .3); }
+.ms-tocar { padding: 8px 8px 8px 14px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); font-size: 14px; }
+@media (max-width: 767px) {
+  .ms-barra { left: 16px !important; right: 16px !important; bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important; padding: 5px !important; border-radius: 30px; border: 1px solid rgba(0,0,0,.07) !important; overflow: visible !important;
+    background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(228,228,234,.45)) !important; -webkit-backdrop-filter: blur(20px) saturate(1.7); backdrop-filter: blur(20px) saturate(1.7);
+    box-shadow: 0 10px 30px rgba(0,0,0,.12), inset 0 1px 0 rgba(255,255,255,.9); }
+  html:not(.theme-light) .ms-barra { background: linear-gradient(180deg, rgba(48,48,54,.6), rgba(22,22,26,.55)) !important; border-color: rgba(255,255,255,.1) !important; }
+}
+.ms-barra button { flex: 1 1 0 !important; min-height: 52px; border-radius: 24px !important; font-size: 11px !important; transition: background 200ms ease, color 200ms ease; }
+.ms-barra button.on { color: #111 !important; background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 78%, #fff), var(--gold)) !important; box-shadow: 0 6px 16px rgba(var(--gold-rgb), .3); }
+.ms-gaveta { border-radius: 24px 24px 0 0 !important; max-height: 52vh !important; background: var(--surface) !important; }
+.ms-gaveta::before { content: ''; display: block; width: 40px; height: 5px; border-radius: 3px; background: var(--border); margin: 8px auto 0; }
+.ms-gaveta-topo { padding: 10px 16px 6px !important; }
+.ms-sub { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px 16px 10px; }
+.ms-sub::-webkit-scrollbar { display: none; }
+.ms-sub button { flex-shrink: 0; min-height: 36px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text-sec); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.ms-sub button.on { color: #111; border-color: transparent; background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 78%, #fff), var(--gold)); }
 `
