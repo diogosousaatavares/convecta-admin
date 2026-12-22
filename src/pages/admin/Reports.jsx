@@ -1,17 +1,12 @@
 import React, { useMemo, useState } from 'react';
-import { BarChart3, Download, TrendingUp, Users, Percent, Wallet } from 'lucide-react';
-import {
-  ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid,
-  BarChart, Bar, PieChart, Pie, Cell, Legend
-} from 'recharts';
+import { Download } from 'lucide-react';
+import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip } from 'recharts';
 import AdminLayout from '@/components/AdminLayout';
-import PageInfo from '@/components/admin/PageInfo';
 import RelatorioContabilista from '@/components/admin/RelatorioContabilista';
 import { useStore } from '@/hooks/useStore';
 import { formatPrice, localDateStr } from '@/lib/format';
 import { paidAppointments, netOfPayment, getTotalRevenue, ticketMedio as ticketMedioFn } from '@/lib/domain/finance';
 import { round2 } from '@/lib/domain/money';
-import { Card, Button, EmptyState } from '@/components/ui';
 import SeparadoresDaFamilia from '@/components/admin/SeparadoresDaFamilia';
 import { n as nicho } from '@/lib/nicho';
 
@@ -113,147 +108,134 @@ export default function Reports() {
     a.click(); URL.revokeObjectURL(url);
   };
 
-  return (
-    <AdminLayout>
-      <SeparadoresDaFamilia />
-      <div className="flex items-center justify-between" style={{ marginBottom: 22, flexWrap: 'wrap', gap: 12 }}>
-        <div className="page-head" style={{ margin: 0 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <h1>Relatórios & Analytics</h1>
-            <PageInfo
-              description="Resumo executivo do negócio com os principais KPIs do período selecionado: receita total, número de marcações, novos clientes, ticket médio e taxa de cancelamento."
-              impact="Este é o único relatório que responde a 'como correu o mês?'. É o ponto de partida para qualquer análise mais aprofundada e deve ser consultado regularmente para acompanhar a evolução do negócio."
-              links={['Relatório Financeiro', 'Relatório de Clientes', 'Relatório de Profissionais', 'Relatório de Serviços']}
-            />
+  /* 22/12/2026 (Diogo: «uma confusão descomunal»): um resumo que se lê de
+     cima para baixo. Período → receita em grande com a curva → três números
+     → quem e o quê rendeu mais → estado das marcações → contabilista. */
+  const nAppts = apptsInRange.length;
+  const totalEstados = statusDist.reduce((t, x) => t + x.value, 0) || 1;
+  const Ranking = ({ lista }) => {
+    const max = Math.max(...lista.map(x => x.receita), 1);
+    return (
+      <div className="rp-rank">
+        {lista.map((s, i) => (
+          <div key={s.name} className="rp-rank-linha">
+            <div className="rp-rank-topo"><span>{i + 1}. {s.name}</span><b>{formatPrice(s.receita)}</b></div>
+            <div className="rp-barra"><i style={{ width: `${(s.receita / max) * 100}%` }} /></div>
           </div>
-          <p>Análise de desempenho do negócio.</p>
-        </div>
-        <Button size="sm" variant="secondary" onClick={exportCSV}><Download size={15} /> Exportar CSV</Button>
-      </div>
-
-      {/* Period selector */}
-      <div className="chip-row" style={{ marginBottom: 20 }}>
-        {PERIODS.map(p => (
-          <button key={p.key} className={`chip ${period === p.key ? 'active' : ''}`} onClick={() => setPeriod(p.key)}>{p.label}</button>
         ))}
       </div>
-
-      <div style={{ marginBottom: 20 }}>
-        <RelatorioContabilista />
-      </div>
-
-      {/* KPIs */}
-      <div className="kpi-grid">
-        <Card className="kpi card-pad">
-          <Wallet className="icon" size={20} />
-          <div className="label">Receita do período</div>
-          <div className="value gold">{formatPrice(totalRevenue)}</div>
-        </Card>
-        <Card className="kpi card-pad">
-          <TrendingUp className="icon" size={20} />
-          <div className="label">Ticket médio</div>
-          <div className="value">{formatPrice(ticketMedio)}</div>
-        </Card>
-        <Card className="kpi card-pad">
-          <Users className="icon" size={20} />
-          <div className="label">Novos clientes</div>
-          <div className="value">{newCustomers}</div>
-        </Card>
-        <Card className="kpi card-pad">
-          <Percent className="icon" size={20} />
-          <div className="label">No-show rate</div>
-          <div className="value" style={{ color: noShowRate > 15 ? 'var(--error)' : 'inherit' }}>{noShowRate.toFixed(1).replace('.', ',')}%</div>
-        </Card>
-      </div>
-
-      {/* Revenue by day */}
-      <Card className="card-pad" style={{ marginBottom: 20 }}>
-        <h3 style={{ fontSize: 17, marginBottom: 16 }}>Receita por dia</h3>
-        <div className="chart-box">
-          <ResponsiveContainer width="100%" height={260}>
-            <AreaChart data={byDay} margin={{ top: 5, right: 10, left: -10, bottom: 0 }}>
-              <defs>
-                <linearGradient id="goldGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor={GOLD} stopOpacity={0.4} />
-                  <stop offset="100%" stopColor={GOLD} stopOpacity={0} />
-                </linearGradient>
-              </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="var(--linha-grafico)" />
-              <XAxis dataKey="label" tick={{ fill: 'var(--text-ter)', fontSize: 13.5 }} interval="preserveStartEnd" minTickGap={20} />
-              <YAxis tick={{ fill: 'var(--text-ter)', fontSize: 13.5 }} tickFormatter={(v) => `${v}€`} />
-              <Tooltip contentStyle={{ background: 'var(--elevated)', border: '1px solid var(--border)', borderRadius: 8, color: 'var(--text)' }} formatter={(v) => formatPrice(v)} />
-              <Area type="monotone" dataKey="receita" stroke={GOLD} strokeWidth={2} fill="url(#goldGrad)" />
-            </AreaChart>
-          </ResponsiveContainer>
-        </div>
-      </Card>
-
-      <div className="grid-2" style={{ marginBottom: 20 }}>
-        {/* Revenue by barber */}
-        <Card className="card-pad">
-          <h3 style={{ fontSize: 17, marginBottom: 16 }}>Receita por {nicho().pro}</h3>
-          {byBarber.length === 0 ? (
-            <EmptyState title="Sem dados" />
-          ) : (
-            <div className="chart-box">
-              <ResponsiveContainer width="100%" height={240}>
-                <BarChart data={byBarber} layout="vertical" margin={{ top: 0, right: 10, left: 0, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="var(--linha-grafico)" horizontal={false} />
-                  <XAxis type="number" tick={{ fill: 'var(--text-ter)', fontSize: 13.5 }} tickFormatter={(v) => `${v}€`} />
-                  <YAxis type="category" dataKey="name" tick={{ fill: 'var(--text-ter)', fontSize: 14 }} width={70} />
-                  <Tooltip contentStyle={{ background: 'var(--elevated)', border: '1px solid var(--border)', borderRadius: 8, color: 'var(--text)' }} formatter={(v) => formatPrice(v)} />
-                  <Bar dataKey="receita" fill={GOLD} radius={[0, 6, 6, 0]} barSize={20} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          )}
-        </Card>
-
-        {/* Status distribution */}
-        <Card className="card-pad">
-          <h3 style={{ fontSize: 17, marginBottom: 16 }}>Estado das marcações</h3>
-          {statusDist.length === 0 ? (
-            <EmptyState title="Sem dados" />
-          ) : (
-            <div className="chart-box">
-              <ResponsiveContainer width="100%" height={240}>
-                <PieChart>
-                  <Pie data={statusDist} dataKey="value" nameKey="name" cx="50%" cy="50%" innerRadius={55} outerRadius={85} paddingAngle={2}>
-                    {statusDist.map((e, i) => <Cell key={i} fill={e.color} stroke="var(--surface)" strokeWidth={2} />)}
-                  </Pie>
-                  <Tooltip contentStyle={{ background: 'var(--elevated)', border: '1px solid var(--border)', borderRadius: 8, color: 'var(--text)' }} />
-                  <Legend wrapperStyle={{ fontSize: 14, color: 'var(--text-ter)' }} />
-                </PieChart>
-              </ResponsiveContainer>
-            </div>
-          )}
-        </Card>
-      </div>
-
-      {/* Top services */}
-      <Card className="card-pad">
-        <h3 style={{ fontSize: 17, marginBottom: 16 }}>Top 5 serviços</h3>
-        {byService.length === 0 ? (
-            <EmptyState title="Sem dados" />
-        ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            {byService.map((s, i) => {
-              const max = Math.max(...byService.map(x => x.receita), 1);
-              return (
-                <div key={s.name}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, fontSize: 15, marginBottom: 4 }}>
-                    <span style={{ fontWeight: 600, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{i + 1}. {s.name}</span>
-                    <b style={{ flexShrink: 0 }}>{formatPrice(s.receita)}</b>
-                  </div>
-                  <div style={{ height: 8, borderRadius: 999, background: 'var(--border)', overflow: 'hidden' }}>
-                    <div style={{ width: `${(s.receita / max) * 100}%`, height: '100%', background: 'var(--gold)', borderRadius: 999 }} />
-                  </div>
-                </div>
-              );
-            })}
+    );
+  };
+  return (
+    <AdminLayout>
+      <style>{CSS_RP}</style>
+      <SeparadoresDaFamilia />
+      <div className="page-head rp-titulo" style={{ marginBottom: 14 }}><h1>Relatórios</h1></div>
+      <div className="rp">
+        <div className="rp-topo">
+          <div className="rp-periodos" role="tablist">
+            {PERIODS.map(p => (
+              <button key={p.key} type="button" className={period === p.key ? 'on' : ''} onClick={() => setPeriod(p.key)}>{p.label}</button>
+            ))}
           </div>
+          <button type="button" className="rp-exportar" onClick={exportCSV} aria-label="Exportar CSV"><Download size={17} /></button>
+        </div>
+
+        <section className="rp-heroi">
+          <span className="rp-rotulo">Receita</span>
+          <b className="rp-valor">{formatPrice(totalRevenue)}</b>
+          <span className="rp-sub">{nAppts} {nAppts === 1 ? 'marcação' : 'marcações'} no período</span>
+          <div className="rp-curva">
+            <ResponsiveContainer width="100%" height={110}>
+              <AreaChart data={byDay} margin={{ top: 6, right: 0, left: 0, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="rpGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor={GOLD} stopOpacity={0.45} />
+                    <stop offset="100%" stopColor={GOLD} stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <XAxis dataKey="label" hide />
+                <YAxis hide />
+                <Tooltip contentStyle={{ background: 'var(--elevated)', border: '1px solid var(--border)', borderRadius: 10, color: 'var(--text)' }} formatter={(v) => formatPrice(v)} labelFormatter={l => l} />
+                <Area type="monotone" dataKey="receita" stroke={GOLD} strokeWidth={2.5} fill="url(#rpGrad)" />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        </section>
+
+        <div className="rp-numeros">
+          <div><span>Ticket médio</span><b>{formatPrice(ticketMedio)}</b></div>
+          <div><span>Clientes novos</span><b>{newCustomers}</b></div>
+          <div className={noShowRate > 15 ? 'mal' : ''}><span>Faltas</span><b>{noShowRate.toFixed(0)}%</b></div>
+        </div>
+
+        <section className="rp-cartao">
+          <h3>Por {nicho().pro}</h3>
+          {byBarber.length ? <Ranking lista={byBarber} /> : <p className="rp-vazio">Ainda sem receita neste período.</p>}
+        </section>
+
+        <section className="rp-cartao">
+          <h3>Serviços que mais renderam</h3>
+          {byService.length ? <Ranking lista={byService} /> : <p className="rp-vazio">Ainda sem receita neste período.</p>}
+        </section>
+
+        {statusDist.length > 0 && (
+          <section className="rp-cartao">
+            <h3>Marcações</h3>
+            <div className="rp-empilhada">
+              {statusDist.map(x => <i key={x.name} style={{ width: `${(x.value / totalEstados) * 100}%`, background: x.color }} />)}
+            </div>
+            <div className="rp-legenda">
+              {statusDist.map(x => <span key={x.name}><i style={{ background: x.color }} />{x.name} <b>{x.value}</b></span>)}
+            </div>
+          </section>
         )}
-      </Card>
+
+        <details className="rp-contab">
+          <summary>Relatório para o contabilista</summary>
+          <div style={{ marginTop: 12 }}><RelatorioContabilista /></div>
+        </details>
+      </div>
     </AdminLayout>
   );
 }
+
+const CSS_RP = `
+.rp { max-width: 720px; display: grid; gap: 14px; }
+.rp-topo { display: flex; align-items: center; gap: 10px; }
+.rp-periodos { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 4px; border-radius: 14px; background: var(--elevated); border: 1px solid var(--border); }
+.rp-periodos button { min-height: 38px; border: 0; border-radius: 10px; background: transparent; font: inherit; font-size: 13.5px; font-weight: 600; color: var(--text-sec); cursor: pointer; white-space: nowrap; }
+.rp-periodos button.on { color: #111; background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 78%, #fff), var(--gold)); box-shadow: 0 3px 10px rgba(var(--gold-rgb), .3); }
+.rp-exportar { width: 46px; height: 46px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); color: var(--text); display: grid; place-items: center; cursor: pointer; flex-shrink: 0; }
+.rp-heroi { position: relative; overflow: hidden; display: grid; gap: 2px; padding: 20px 20px 0; border-radius: 22px; background: #0E0E10; color: #fff; box-shadow: 0 16px 36px rgba(0,0,0,.18); }
+.rp-rotulo { font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--gold); }
+.rp-valor { font-family: var(--font-head); font-size: 40px; font-weight: 800; letter-spacing: -.04em; line-height: 1.1; }
+.rp-sub { font-size: 13.5px; color: rgba(255,255,255,.65); }
+.rp-curva { margin: 8px -20px 0; }
+.rp-numeros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.rp-numeros > div { display: grid; gap: 4px; padding: 14px; border-radius: 16px; background: var(--surface); border: 1px solid var(--border); min-width: 0; }
+.rp-numeros span { font-size: 12.5px; color: var(--text-sec); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rp-numeros b { font-family: var(--font-head); font-size: 21px; font-weight: 700; letter-spacing: -.02em; }
+.rp-numeros .mal b { color: var(--error); }
+.rp-cartao { padding: 16px; border-radius: 18px; background: var(--surface); border: 1px solid var(--border); }
+.rp-cartao h3 { margin: 0 0 12px; font-size: 15px; font-weight: 650; }
+.rp-rank { display: grid; gap: 12px; }
+.rp-rank-topo { display: flex; justify-content: space-between; gap: 12px; font-size: 14.5px; margin-bottom: 5px; }
+.rp-rank-topo span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.rp-barra { height: 8px; border-radius: 999px; background: rgba(var(--veu), .07); overflow: hidden; }
+.rp-barra i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, color-mix(in srgb, var(--gold) 70%, #fff), var(--gold)); }
+.rp-empilhada { display: flex; height: 12px; border-radius: 999px; overflow: hidden; gap: 2px; }
+.rp-empilhada i { display: block; height: 100%; }
+.rp-legenda { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 12px; font-size: 13.5px; color: var(--text-sec); }
+.rp-legenda span { display: inline-flex; align-items: center; gap: 6px; }
+.rp-legenda i { width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
+.rp-legenda b { color: var(--text); }
+.rp-vazio { margin: 0; font-size: 14px; color: var(--text-ter); }
+.rp-contab { border-radius: 18px; background: var(--surface); border: 1px solid var(--border); padding: 4px 16px; }
+.rp-contab summary { list-style: none; cursor: pointer; min-height: 52px; display: flex; align-items: center; justify-content: space-between; font-size: 15px; font-weight: 600; }
+.rp-contab summary::-webkit-details-marker { display: none; }
+.rp-contab summary::after { content: '›'; font-size: 22px; color: var(--text-ter); transition: transform 200ms ease; }
+.rp-contab[open] summary::after { transform: rotate(90deg); }
+.rp-contab[open] { padding-bottom: 14px; }
+.rp-contab .card-pad { padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; }
+`;

@@ -3637,3 +3637,5 @@ html:not(.theme-light) .aviso-curto-btn { background: var(--gold); color: #111; 
 
 /* O ícone do Google Reviews passou a branco (22/12/2026): um contorno fino para não se perder no branco. */
 .gr-previa img, .grc-selo img { border: 1px solid var(--border); box-sizing: border-box; }
+
+@media (max-width: 767px) { .rp-titulo { display: none !important; } }
