@@ -211,8 +211,8 @@ export default function AgendaTelemovel({
       {onNovaMarcacao && mode === 'grid' && (
         <button type="button" aria-label="Nova marcação" onClick={onNovaMarcacao}
           style={{ position: 'fixed', right: 16, bottom: 'calc(98px + env(safe-area-inset-bottom, 0px))', zIndex: 95,
-            width: 52, height: 52, borderRadius: 26, border: 'none', background: 'var(--gold)', color: '#111',
-            boxShadow: '0 4px 14px rgba(0,0,0,.22)', display: 'grid', placeItems: 'center', cursor: 'pointer' }}>
+            width: 52, height: 52, borderRadius: 26, display: 'grid', placeItems: 'center', cursor: 'pointer' }}
+          className="vidro-amarelo">
           <Plus size={24} />
         </button>
       )}

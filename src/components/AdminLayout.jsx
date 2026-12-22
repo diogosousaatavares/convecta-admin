@@ -6,7 +6,7 @@ import { createPortal } from 'react-dom';
 import MbIcon from '@/components/MbIcon';
 /* Os icones dos oito grupos antigos sairam com eles: com cinco entradas, os
    icones usados sao cinco. */
-import { Bell, ArrowLeft, MoreHorizontal, LayoutDashboard, CalendarDays, Users, Star, Menu, LogOut, ChevronDown, Search, HelpCircle, Phone, Mail, Send,
+import { Bell, ArrowLeft, MoreHorizontal, LayoutGrid, LayoutDashboard, CalendarDays, Users, Star, Menu, LogOut, ChevronDown, Search, HelpCircle, Phone, Mail, Send,
   ListChecks, FileText, Clock, PlusSquare, Ban, Receipt, Wallet, ClipboardList, CreditCard, ArrowDownCircle, ArrowUpCircle, Percent, PiggyBank,
   Cake, Package, Scissors, Tags, Layers, Repeat, Boxes, ArrowLeftRight, Truck, Megaphone, Globe, Heart, Ticket, Instagram, UserCog, UsersRound,
   CalendarRange, Palmtree, TrendingUp, BarChart3, Settings, Gem, Puzzle } from 'lucide-react';
@@ -326,8 +326,10 @@ function BarraDeBaixo({ aberto }) {
           endereco proprio, o botao «voltar» do telemovel funciona, e cabe
           tudo o que a casa tem sem ficar espremido. */}
       <Link to="/admin/mais" className={`bnav-item${!itens.some(b => activo(b.to)) ? ' activo' : ''}`}>
-        <MoreHorizontal size={21} />
-        <span>Mais</span>
+        {/* 22/12/2026: «Menu» e não «Mais» — ao telefone «clica no mais»
+            levava a pessoa ao «+» amarelo da agenda. */}
+        <LayoutGrid size={21} />
+        <span>Menu</span>
       </Link>
     </nav>,
     document.body,
@@ -854,7 +856,7 @@ function PainelReal({ children, persistente = false }) {
               </button>
             )}
           </div>
-          <span className="admin-topbar-tel-titulo">{location.pathname === '/admin/mais' ? 'Mais' : tituloDaPagina(location.pathname)}</span>
+          <span className="admin-topbar-tel-titulo">{location.pathname === '/admin/mais' ? 'Menu' : tituloDaPagina(location.pathname)}</span>
           <div className="admin-topbar-right">
             <BotaoModo />
             <SinoAvisos businessId={data.business?.id} porConfirmar={porConfirmar} />

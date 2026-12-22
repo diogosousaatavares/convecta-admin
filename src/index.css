@@ -3441,3 +3441,41 @@ html, body { overscroll-behavior: none; }
   .bnav-item.activo, .bnav-principal.activo span { color: var(--on-gold, #111); }
   .bnav-item.activo svg { stroke-width: 2.2; }
 }
+
+/* ── 22/12/2026 (Diogo): barra de baixo de VIDRO, moderna e minimalista ──
+   Menos branco: o vidro deixa ver o que passa por baixo. Só ícones; o nome
+   aparece só no separador onde se está. A lente e o «+» são vidro amarelo. */
+@media (max-width: 767px) {
+  .bnav {
+    left: 16px; right: 16px; bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    padding: 5px; border-radius: 30px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, .42), rgba(228, 228, 234, .38));
+    -webkit-backdrop-filter: blur(18px) saturate(1.8); backdrop-filter: blur(18px) saturate(1.8);
+    border: 1px solid rgba(0, 0, 0, .07);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .12), inset 0 1px 0 rgba(255, 255, 255, .9), inset 0 0 0 1px rgba(255, 255, 255, .35);
+  }
+  html:not(.theme-light) .bnav {
+    background: linear-gradient(180deg, rgba(48, 48, 54, .55), rgba(22, 22, 26, .5));
+    border-color: rgba(255, 255, 255, .10);
+    box-shadow: 0 12px 34px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .12);
+  }
+  .bnav-lente { top: 5px; bottom: 5px; left: 5px; width: calc((100% - 10px) / var(--n, 5)); }
+  .bnav-lente::before {
+    inset: 0 3px; border-radius: 24px;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 78%, #fff) 0%, color-mix(in srgb, var(--gold) 88%, transparent) 100%);
+    border: 1px solid rgba(255, 255, 255, .55);
+    box-shadow: 0 6px 18px rgba(var(--gold-rgb), .35), inset 0 1px 0 rgba(255, 255, 255, .7);
+  }
+  .bnav-item { min-height: 50px; gap: 2px; color: var(--text-sec); }
+  .bnav-item svg { width: 22px; height: 22px; stroke-width: 1.8; }
+  .bnav-item span { font-size: 10px; font-weight: 700; letter-spacing: .01em; max-height: 0; opacity: 0; transition: max-height 260ms ease, opacity 200ms ease; }
+  .bnav-item.activo span { max-height: 14px; opacity: 1; }
+  .bnav-item.activo svg { stroke-width: 2.2; }
+}
+/* O «+» da agenda: o mesmo vidro amarelo da lente. */
+.vidro-amarelo {
+  border: 1px solid rgba(255, 255, 255, .55); color: #111;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 78%, #fff) 0%, var(--gold) 100%);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  box-shadow: 0 8px 22px rgba(var(--gold-rgb), .38), inset 0 1px 0 rgba(255, 255, 255, .7);
+}
