@@ -1,5 +1,5 @@
 import React from 'react';
-import { Gift, CalendarClock } from 'lucide-react';
+import { Info } from 'lucide-react';
 import { n as nicho } from '@/lib/nicho';
 
 /*
@@ -70,13 +70,15 @@ export default function CartaoFidelidadePreview({
     }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
         <div>
-          <div style={{ fontFamily: 'var(--font-head)', fontSize: 16, fontWeight: 700, color: corTitulo }}>Cartão de Fidelidade</div>
-          <div style={{ fontSize: 14.5, color: marca, marginTop: 3, fontWeight: 500 }}>
-            {feitos}/{n} cortes · {nome}
+          <div style={{ fontFamily: 'var(--font-head)', fontSize: 16, fontWeight: 700, color: corTitulo }}>Cartão de fidelidade</div>
+          {/* 22/12/2026: igual à app — quantos tem e quantos faltam; as regras no «i». */}
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: 4, color: corRodape, fontSize: 14 }}>
+            <b style={{ fontSize: 20, color: corTitulo, letterSpacing: '-.02em' }}>{feitos}/{n}</b>
+            <span>{n - feitos > 0 ? `faltam ${n - feitos} para ${nomeDoPremio.toLowerCase()}` : `${nomeDoPremio} à espera`}</span>
           </div>
         </div>
         <div style={{ width: 38, height: 38, borderRadius: 10, background: `rgba(${marcaRgb},0.15)`, display: 'flex', alignItems: 'center', justifyContent: 'center', color: marca, flexShrink: 0 }}>
-          <Gift size={18} />
+          <Info size={18} />
         </div>
       </div>
 
@@ -103,17 +105,10 @@ export default function CartaoFidelidadePreview({
         })}
       </div>
 
-      <div style={{ height: 6, borderRadius: 999, background: fundoBarra, overflow: 'hidden', marginBottom: 10 }}>
+      <div style={{ height: 6, borderRadius: 999, background: fundoBarra, overflow: 'hidden' }}>
         <div style={{ height: '100%', width: `${(feitos / n) * 100}%`, borderRadius: 999, background: `linear-gradient(90deg, ${marcaClaro}, ${marca})` }} />
       </div>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 13.5, color: corRodape, lineHeight: 1.4 }}>
-        <CalendarClock size={14} style={{ color: '#4ADE80', flexShrink: 0 }} />
-        <span>
-          A cada {n} cortes, ganhas {nomeDoPremio.toLowerCase()}.{' '}
-          {meses ? `Válido por ${meses} ${meses === 1 ? 'mês' : 'meses'} a partir ${nicho().un === 'sessão' ? 'da' : 'do'} ${nicho().primeiroUn}.` : 'Sem prazo de validade.'}
-        </span>
-      </div>
     </div>
   );
 }
