@@ -186,7 +186,20 @@ export default function Mais() {
 const CANAL_YOUTUBE = 'https://www.youtube.com/watch?v=96XY7C_AlTQ';
 
 const CSS = `
-.mais-cartaz { display: block; margin: 8px 0 22px; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,.18); }
+.mais-cartaz { display: block; position: relative; margin: 8px 0 26px; border-radius: 20px; overflow: hidden; isolation: isolate;
+  box-shadow: 0 18px 40px rgba(0,0,0,.22), 0 0 0 1px rgba(255,255,255,.35), 0 10px 34px rgba(var(--gold-rgb), .22);
+  animation: cartaz-flutua 6s ease-in-out infinite; transition: transform 160ms ease; }
+/* 22/12/2026 (Diogo): «atiçar» — sombra dourada que respira e um brilho que passa de vez em quando. */
+.mais-cartaz::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.28) 46%, rgba(255,255,255,.05) 54%, transparent 66%);
+  transform: translateX(-120%); animation: cartaz-brilho 5.5s ease-in-out 1.2s infinite; }
+.mais-cartaz:active { transform: scale(.98); }
+@keyframes cartaz-flutua {
+  0%, 100% { transform: translateY(0); box-shadow: 0 18px 40px rgba(0,0,0,.22), 0 0 0 1px rgba(255,255,255,.35), 0 10px 34px rgba(var(--gold-rgb), .18); }
+  50% { transform: translateY(-4px); box-shadow: 0 24px 48px rgba(0,0,0,.24), 0 0 0 1px rgba(255,255,255,.35), 0 14px 44px rgba(var(--gold-rgb), .38); }
+}
+@keyframes cartaz-brilho { 0% { transform: translateX(-120%); } 30%, 100% { transform: translateX(120%); } }
+@media (prefers-reduced-motion: reduce) { .mais-cartaz, .mais-cartaz::after { animation: none; } .mais-cartaz::after { display: none; } }
 .mais-cartaz img { display: block; width: 100%; height: auto; }
 .mais { width: 100%; max-width: 560px; min-width: 0; margin: 0 auto; box-sizing: border-box; }
 .mais-topo, .mais-bloco, .mais-caixa, .mais-link { min-width: 0; max-width: 100%; }

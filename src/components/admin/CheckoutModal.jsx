@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { Banknote, CreditCard, Smartphone, Receipt, Gift, Tag, Plus, X } from 'lucide-react';
+import { Banknote, CreditCard, Smartphone, Receipt, Gift, Tag, Plus, X, Check } from 'lucide-react';
 import { Modal, Button } from '@/components/ui';
 import { useStore } from '@/hooks/useStore';
 import { formatPrice } from '@/lib/format';
@@ -36,6 +36,11 @@ export default function CheckoutModal({ open, onClose, appointment, customer, se
   // descer — o barbeiro não tem de abrir outro ecrã.
   const [produtos, setProdutos] = useState([]);   // [{productId, name, unitPrice, qty}]
   const [prodSel, setProdSel] = useState('');
+  /* 22/12/2026 (Diogo): os extras só aparecem se ele disser que sim. */
+  const [comProduto, setComProduto] = useState(false);
+  const [comDesconto, setComDesconto] = useState(false);
+  const [comVoucher, setComVoucher] = useState(false);
+  const [comGorjeta, setComGorjeta] = useState(false);
 
   // Já pago por MB WAY (confirmado pelo barbeiro): o método vem escolhido e
   // o ecrã avisa para não cobrar outra vez.
@@ -45,6 +50,7 @@ export default function CheckoutModal({ open, onClose, appointment, customer, se
     if (open) {
       setMethod(mbway?.estado === 'pago' ? 'MB WAY' : 'Dinheiro'); setDiscountType('%'); setDiscountValue(''); setDiscountReason('');
       setTip(''); setVoucherCode(''); setAmountPaid(''); setError(''); setAGravar(false); setPacks([]); setProdSel('');
+      setComProduto(false); setComDesconto(false); setComVoucher(false); setComGorjeta(false);
       // Os produtos que o cliente juntou na app já vêm na conta. Só os que
       // ainda existem: um produto apagado não tem stock para descer.
       setProdutos((appointment?.extras || [])
@@ -152,7 +158,7 @@ export default function CheckoutModal({ open, onClose, appointment, customer, se
   if (!open) return null;
 
   return (
-    <Modal open={open} onClose={onClose} title="Checkout — pagamento">
+    <Modal open={open} onClose={onClose} title="Cobrar">
       <div className="ag-detail">
         <div className="flex justify-between items-center mb-16" style={{ padding: '12px 14px', background: 'var(--elevated)', borderRadius: 10 }}>
           <div>
@@ -191,82 +197,56 @@ export default function CheckoutModal({ open, onClose, appointment, customer, se
           </div>
         )}
 
-        {produtosDisponiveis.length > 0 && (
-          <div className="field">
-            <label className="label">Levou algum produto?</label>
-            <div className="flex gap-8">
-              <select className="select" value={prodSel} onChange={e => setProdSel(e.target.value)}>
-                <option value="">Juntar produto à conta…</option>
-                {produtosDisponiveis.map(p => <option key={p.id} value={p.id}>{p.name} · {formatPrice(Number(p.price) || 0)}</option>)}
-              </select>
-              <Button size="sm" variant="secondary" onClick={juntarProduto} disabled={!prodSel} aria-label="Juntar produto"><Plus size={14} /></Button>
-            </div>
-            {produtos.length > 0 && (
-              <div className="flex-col gap-8 mt-8">
-                {produtos.map(i => (
-                  <div key={i.productId} className="flex items-center gap-8 text-sm" style={{ padding: '8px 10px', background: 'var(--elevated)', borderRadius: 8 }}>
-                    <span className="flex-1">{i.name}</span>
-                    <button className="ag-ico-btn" aria-label="Menos um" onClick={() => mudarQtd(i.productId, -1)} style={{ width: 28, height: 28 }}>−</button>
-                    <span className="fw-600" style={{ minWidth: 18, textAlign: 'center' }}>{i.qty}</span>
-                    <button className="ag-ico-btn" aria-label="Mais um" onClick={() => mudarQtd(i.productId, +1)} style={{ width: 28, height: 28 }}>+</button>
-                    <span className="fw-600" style={{ minWidth: 64, textAlign: 'right' }}>{formatPrice(i.unitPrice * i.qty)}</span>
-                    <button className="ag-ico-btn" aria-label="Tirar" onClick={() => setProdutos(l => l.filter(x => x.productId !== i.productId))} style={{ width: 28, height: 28 }}><X size={13} /></button>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-
-        <label className="label">Método de pagamento</label>
-        <div className="grid-3" style={{ gap: 8, marginBottom: 16 }}>
+        <div className="ck-metodos">
           {METHODS.map(m => {
             const Ico = m.icon;
             return (
-              <button key={m.key} className={`ag-side-btn ${method === m.key ? 'active' : ''}`} onClick={() => setMethod(m.key)} style={{ justifyContent: 'center' }}>
-                <Ico size={15} /> {m.key}
+              <button key={m.key} type="button" className={`ck-metodo${method === m.key ? ' on' : ''}`} onClick={() => setMethod(m.key)}>
+                <Ico size={18} /> {m.key}
               </button>
             );
           })}
         </div>
 
-        <div className="grid-2" style={{ gap: 12 }}>
-          <div className="field" style={{ marginBottom: 0 }}>
-            {/* O desconto aplica-se ao servico, nao aos produtos: a comissao
-                do barbeiro sai do servico, e baixar o preco de um produto
-                que se comprou ao fornecedor e outra conta. Quem nao sabe
-                disto faz 10% sobre 12+12 e ve -1,20 em vez de -2,40, e
-                pensa que a app se enganou. Passa a estar escrito. */}
-            <label className="label">Desconto no serviço</label>
+        <div className="ck-opcoes">
+          {produtosDisponiveis.length > 0 && (
+            <Opcao titulo="Levou produto" ligado={comProduto} onTroca={v => { setComProduto(v); if (!v) { setProdutos([]); setProdSel(''); } }}>
+              <div className="flex gap-8">
+                <select className="select" value={prodSel} onChange={e => setProdSel(e.target.value)}>
+                  <option value="">Escolher produto…</option>
+                  {produtosDisponiveis.map(p => <option key={p.id} value={p.id}>{p.name} · {formatPrice(Number(p.price) || 0)}</option>)}
+                </select>
+                <Button size="sm" variant="secondary" onClick={juntarProduto} disabled={!prodSel} aria-label="Juntar produto"><Plus size={14} /></Button>
+              </div>
+              {produtos.map(i => (
+                <div key={i.productId} className="ck-produto">
+                  <span className="flex-1">{i.name}</span>
+                  <button className="ag-ico-btn" aria-label="Menos um" onClick={() => mudarQtd(i.productId, -1)}>−</button>
+                  <b>{i.qty}</b>
+                  <button className="ag-ico-btn" aria-label="Mais um" onClick={() => mudarQtd(i.productId, +1)}>+</button>
+                  <span className="ck-produto-v">{formatPrice(i.unitPrice * i.qty)}</span>
+                  <button className="ag-ico-btn" aria-label="Tirar" onClick={() => setProdutos(l => l.filter(x => x.productId !== i.productId))}><X size={13} /></button>
+                </div>
+              ))}
+            </Opcao>
+          )}
+          <Opcao titulo="Desconto" ligado={comDesconto} onTroca={v => { setComDesconto(v); if (!v) { setDiscountValue(''); setDiscountReason(''); } }}>
             <div className="flex gap-8">
-              <input type="number" className="input" placeholder="0" value={discountValue} onChange={e => setDiscountValue(e.target.value)} min="0" step="0.01" />
+              <input type="number" className="input" placeholder="0" value={discountValue} onChange={e => setDiscountValue(e.target.value)} min="0" step="0.01" autoFocus />
               <div className="ag-viewseg" style={{ height: 44 }}>
                 <button className={discountType === '%' ? 'active' : ''} onClick={() => setDiscountType('%')} style={{ padding: '12px 12px' }}>%</button>
                 <button className={discountType === '€' ? 'active' : ''} onClick={() => setDiscountType('€')} style={{ padding: '12px 12px' }}>€</button>
               </div>
             </div>
-          </div>
-          <div className="field" style={{ marginBottom: 0 }}>
-            <label className="label">Motivo do desconto {discountValue ? '(obrigatório)' : ''}</label>
-            <input className="input" placeholder="Ex: cliente VIP" value={discountReason} onChange={e => setDiscountReason(e.target.value)} />
-          </div>
-        </div>
-        {manualDiscount > 0 && totalProdutos > 0 && (
-          <div className="text-sec text-sm" style={{ marginTop: 8 }}>
-            O desconto é sobre o serviço ({formatPrice(base)}). Os produtos ficam pelo preço de venda.
-          </div>
-        )}
-
-        <div className="grid-2 mt-16" style={{ gap: 12 }}>
-          <div className="field" style={{ marginBottom: 0 }}>
-            <label className="label">Voucher / código promo</label>
-            <input className="input" placeholder="Ex: COMBO10" value={voucherCode} onChange={e => setVoucherCode(e.target.value)} />
-            {voucherCode && (voucher ? <div className="text-xs" style={{ color: 'var(--success)', marginTop: 4 }}><Tag size={11} /> Voucher aplicado: -{formatPrice(voucherDiscount)}</div> : <div className="text-xs" style={{ color: 'var(--error)', marginTop: 4 }}>Código inválido</div>)}
-          </div>
-          <div className="field" style={{ marginBottom: 0 }}>
-            <label className="label">Gorjeta para {nicho().id === 'barbearia' ? 'o barbeiro' : 'o profissional'} (€)</label>
-            <input type="number" className="input" placeholder="0" value={tip} onChange={e => setTip(e.target.value)} min="0" step="0.01" />
-          </div>
+            <input className="input" placeholder="Porquê? (ex.: cliente VIP)" value={discountReason} onChange={e => setDiscountReason(e.target.value)} />
+          </Opcao>
+          <Opcao titulo="Voucher" ligado={comVoucher} onTroca={v => { setComVoucher(v); if (!v) setVoucherCode(''); }}>
+            <input className="input" placeholder="Código" value={voucherCode} onChange={e => setVoucherCode(e.target.value)} autoFocus />
+            {voucherCode && (voucher ? <div className="ck-nota ok"><Tag size={12} /> -{formatPrice(voucherDiscount)}</div> : <div className="ck-nota erro">Código inválido</div>)}
+          </Opcao>
+          <Opcao titulo="Gorjeta" ligado={comGorjeta} onTroca={v => { setComGorjeta(v); if (!v) setTip(''); }}>
+            <input type="number" className="input" placeholder="0,00 €" value={tip} onChange={e => setTip(e.target.value)} min="0" step="0.01" autoFocus />
+          </Opcao>
         </div>
 
         {method === 'Dinheiro' && (
@@ -279,7 +259,7 @@ export default function CheckoutModal({ open, onClose, appointment, customer, se
           </div>
         )}
 
-        <div style={{ padding: '14px', background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, marginTop: 16 }}>
+        <div className="ck-total">
           <div className="flex justify-between text-sm"><span className="text-sec">{service?.name || 'Serviço'}</span><span>{formatPrice(base)}</span></div>
           {(appointment?.extras || []).filter(x => x.tipo === 'servico').map(x => (
             <div key={x.id} className="text-xs text-sec mt-4">inclui {x.nome} (+{formatPrice(Number(x.preco) || 0)})</div>
@@ -289,16 +269,28 @@ export default function CheckoutModal({ open, onClose, appointment, customer, se
           {tipVal > 0 && <div className="flex justify-between text-sm mt-8"><span className="text-sec">Gorjeta</span><span>+{formatPrice(tipVal)}</span></div>}
           {jaPagoOnline > 0 && <div className="flex justify-between text-sm mt-8"><span className="text-sec">Já pago online</span><span style={{ color: 'var(--success)' }}>-{formatPrice(jaPagoOnline)}</span></div>}
           <hr className="divider" style={{ margin: '10px 0' }} />
-          <div className="flex justify-between items-center"><span className="fw-600">Total a cobrar</span><span className="text-gold fw-600" style={{ fontFamily: 'var(--font-head)', fontSize: 22 }}>{formatPrice(falta)}</span></div>
+          <div className="flex justify-between items-center"><span className="fw-600">Total</span><span className="ck-total-v">{formatPrice(falta)}</span></div>
         </div>
 
         {(error || bloqueio) && <div className="text-sm mt-16" style={{ color: 'var(--error)' }}>{error || bloqueio}</div>}
 
-        <div className="ag-detail-actions" style={{ justifyContent: 'flex-end', marginTop: 16 }}>
-          <Button variant="secondary" onClick={onClose}>Cancelar</Button>
-          <Button variant="primary" onClick={submit} disabled={!!bloqueio || aGravar}>{aGravar ? 'A cobrar…' : 'Cobrar e fechar'}</Button>
+        <div className="ck-botoes">
+          <Button variant="primary" onClick={submit} disabled={!!bloqueio || aGravar}>{aGravar ? 'A cobrar…' : `Cobrar ${formatPrice(falta)}`}</Button>
+          <button type="button" className="cd-voltar" onClick={onClose}>Voltar</button>
         </div>
       </div>
     </Modal>
+  );
+}
+/* Uma opção do checkout: o nome e um visto. Só com o visto aparecem os campos. */
+function Opcao({ titulo, ligado, onTroca, children }) {
+  return (
+    <div className={`ck-opcao${ligado ? ' on' : ''}`}>
+      <button type="button" className="ck-opcao-linha" onClick={() => onTroca(!ligado)} aria-pressed={ligado}>
+        <span>{titulo}</span>
+        <span className="ck-visto" aria-hidden="true">{ligado && <Check size={15} strokeWidth={3} />}</span>
+      </button>
+      {ligado && <div className="ck-opcao-campos">{children}</div>}
+    </div>
   );
 }
