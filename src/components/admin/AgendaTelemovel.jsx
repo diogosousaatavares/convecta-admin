@@ -210,8 +210,8 @@ export default function AgendaTelemovel({
     <div className="agm" data-tour="agenda">
       {onNovaMarcacao && mode === 'grid' && (
         <button type="button" aria-label="Nova marcação" onClick={onNovaMarcacao}
-          style={{ position: 'fixed', right: 16, bottom: 'calc(84px + env(safe-area-inset-bottom, 0px))', zIndex: 60,
-            width: 48, height: 48, borderRadius: 24, border: 'none', background: 'var(--gold)', color: '#111',
+          style={{ position: 'fixed', right: 16, bottom: 'calc(98px + env(safe-area-inset-bottom, 0px))', zIndex: 95,
+            width: 52, height: 52, borderRadius: 26, border: 'none', background: 'var(--gold)', color: '#111',
             boxShadow: '0 4px 14px rgba(0,0,0,.22)', display: 'grid', placeItems: 'center', cursor: 'pointer' }}>
           <Plus size={24} />
         </button>

@@ -196,8 +196,9 @@ export default function ConfirmarPresenca() {
         .presenca-lista { display: grid; gap: 8px; max-height: 50vh; overflow: auto; }
         .presenca-linha { text-align: left; display: grid; gap: 2px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border, rgba(255,255,255,.1)); background: transparent; color: inherit; font: inherit; cursor: pointer; }
         .presenca-linha span { font-size: 13px; color: var(--text-sec, #A8A29E); }
-        .presenca-pilula { position: fixed; right: 16px; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); z-index: 8000; display: inline-flex; align-items: center; gap: 8px; padding: 11px 16px; border-radius: 999px; border: 0; background: #F59E0B; color: #1a1408; font: inherit; font-size: 14px; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,.35); cursor: pointer; }
-        @media (min-width: 900px) { .presenca-pilula { bottom: 24px; } }
+        /* 22/12/2026: à esquerda, acima da barra — à direita fica o «+» da agenda. */
+        .presenca-pilula { position: fixed; left: 16px; bottom: calc(100px + env(safe-area-inset-bottom, 0px)); z-index: 8000; display: inline-flex; align-items: center; gap: 8px; padding: 11px 16px; border-radius: 999px; border: 0; background: #F59E0B; color: #1a1408; font: inherit; font-size: 14px; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,.35); cursor: pointer; }
+        @media (min-width: 900px) { .presenca-pilula { bottom: 24px; left: auto; right: 16px; } }
       `}</style>
     </>
   );
