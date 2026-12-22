@@ -37,7 +37,20 @@ import { useGrupo } from '@/lib/grupo';
  * listas escritas em dois sítios divergem sempre — é só uma questão de
  * tempo.
  */
+/* O fundo segue o modo do painel: ondas claras no claro, escuras no escuro. */
+function useModoEscuro() {
+  const ler = () => typeof document !== 'undefined' && !document.documentElement.classList.contains('theme-light');
+  const [escuro, setEscuro] = useState(ler);
+  useEffect(() => {
+    const ob = new MutationObserver(() => setEscuro(ler()));
+    ob.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    return () => ob.disconnect();
+  }, []);
+  return escuro;
+}
+
 export default function Mais() {
+  const escuro = useModoEscuro();
   const data = useStore();
   const { user, logout } = useAuth();
   // Modo demo do PAINEL desligado (20/10/2026): a demonstração passou a ser só
@@ -95,9 +108,11 @@ export default function Mais() {
     <AdminLayout>
       <style dangerouslySetInnerHTML={{ __html: CSS + CSS_CAIXAS }} />
       {/* 22/12/2026 (Diogo): o fundo animado do Menu (ondas claras com o fio
-          amarelo). Fica no <body>, por trás de tudo; só no modo claro. */}
+          amarelo). Fica no <body>, por trás de tudo; no escuro, a versão escura. */}
       {createPortal(
-        <video className="mais-fundo" src="/menu/fundo-menu.mp4" poster="/menu/fundo-menu.jpg"
+        <video key={escuro ? 'e' : 'c'} className="mais-fundo"
+          src={escuro ? '/menu/fundo-menu-escuro.mp4' : '/menu/fundo-menu.mp4'}
+          poster={escuro ? '/menu/fundo-menu-escuro.jpg' : '/menu/fundo-menu.jpg'}
           autoPlay muted loop playsInline aria-hidden="true" />,
         document.body,
       )}
@@ -265,33 +280,49 @@ button.mais-linha { width: 100%; background: none; border: 0; border-bottom: 1px
 }
 
 /* ── O fundo animado e os azulejos de vidro (22/12/2026) ── */
-.mais-fundo { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; pointer-events: none; display: none; }
-html.theme-light .mais-fundo { display: block; }
-@media (prefers-reduced-motion: reduce) { html.theme-light .mais-fundo { display: none; } html.theme-light body:has(.mais-vidro) { background: #EEEEF1 url(/menu/fundo-menu.jpg) center / cover no-repeat fixed; } }
+.mais-fundo { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; pointer-events: none; background: var(--bg); }
+@media (prefers-reduced-motion: reduce) {
+  .mais-fundo { display: none; }
+  html.theme-light body:has(.mais-vidro) { background: #EEEEF1 url(/menu/fundo-menu.jpg) center / cover no-repeat fixed; }
+  html:not(.theme-light) body:has(.mais-vidro) { background: #050506 url(/menu/fundo-menu-escuro.jpg) center / cover no-repeat fixed; }
+}
 /* O que está por cima fica transparente para o fundo se ver. */
-html.theme-light body:has(.mais-vidro) #root,
-html.theme-light body:has(.mais-vidro) .admin-layout,
-html.theme-light body:has(.mais-vidro) .admin-content,
-html.theme-light body:has(.mais-vidro) .pagina-desliza { background: transparent !important; }
-html.theme-light body:has(.mais-vidro)::before { display: none; }
+body:has(.mais-vidro) #root,
+body:has(.mais-vidro) .admin-layout,
+body:has(.mais-vidro) .admin-content,
+body:has(.mais-vidro) .pagina-desliza { background: transparent !important; }
+body:has(.mais-vidro)::before { display: none; }
 /* A barra de cima também em vidro, neste ecrã. */
-html.theme-light body:has(.mais-vidro) .admin-topbar {
+body:has(.mais-vidro) .admin-topbar {
   background: rgba(255, 255, 255, .55) !important; border-bottom-color: rgba(255, 255, 255, .6) !important;
   -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6);
 }
+html:not(.theme-light) body:has(.mais-vidro) .admin-topbar {
+  background: rgba(10, 10, 12, .5) !important; border-bottom-color: rgba(255, 255, 255, .06) !important;
+}
 /* Vidro: os azulejos, a caixa do link e a bola do logo. */
-html.theme-light .mais-vidro .cx-azulejos .cx,
-html.theme-light .mais-vidro .mais-link .link-faixa,
-html.theme-light .mais-vidro .mais-logo,
-html.theme-light .mais-vidro .mais-topo .avatar {
+.mais-vidro .cx-azulejos .cx,
+.mais-vidro .mais-link .link-faixa,
+.mais-vidro .mais-logo,
+.mais-vidro .mais-topo .avatar {
   background: linear-gradient(180deg, rgba(255, 255, 255, .62), rgba(255, 255, 255, .38)) !important;
   -webkit-backdrop-filter: blur(18px) saturate(1.7); backdrop-filter: blur(18px) saturate(1.7);
   border: 1px solid rgba(255, 255, 255, .75) !important;
   box-shadow: 0 10px 28px rgba(20, 20, 30, .07), inset 0 1px 0 rgba(255, 255, 255, .95) !important;
 }
-html.theme-light .mais-vidro .cx-azulejos .cx { border-radius: 20px; transition: transform 160ms ease, background 200ms ease; }
-html.theme-light .mais-vidro .cx-azulejos .cx:active { transform: scale(.97); background: rgba(255, 255, 255, .75) !important; }
-html.theme-light .mais-vidro .mais-link .link-faixa-ico { background: rgba(255, 255, 255, .5); border-color: rgba(255, 255, 255, .8); }
+html:not(.theme-light) .mais-vidro .cx-azulejos .cx,
+html:not(.theme-light) .mais-vidro .mais-link .link-faixa,
+html:not(.theme-light) .mais-vidro .mais-logo,
+html:not(.theme-light) .mais-vidro .mais-topo .avatar {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .10), rgba(255, 255, 255, .04)) !important;
+  border: 1px solid rgba(255, 255, 255, .10) !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .10) !important;
+}
+.mais-vidro .cx-azulejos .cx { border-radius: 20px; transition: transform 160ms ease, background 200ms ease; }
+.mais-vidro .cx-azulejos .cx:active { transform: scale(.97); background: rgba(255, 255, 255, .75) !important; }
+html:not(.theme-light) .mais-vidro .cx-azulejos .cx:active { background: rgba(255, 255, 255, .14) !important; }
+.mais-vidro .mais-link .link-faixa-ico { background: rgba(255, 255, 255, .5); border-color: rgba(255, 255, 255, .8); }
+html:not(.theme-light) .mais-vidro .mais-link .link-faixa-ico { background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .12); }
 
 /* No computador o menu do lado já mostra tudo: esta página existe para o
    telemóvel, mas se alguém lá chegar não pode estar partida. */
