@@ -3677,3 +3677,9 @@ html:not(.theme-light) .aviso-curto-btn { background: var(--gold); color: #111; 
 .dfa .tipo-opcao.on .tipo-opcao-d, .dfa .tipo-opcao[aria-checked="true"] .tipo-opcao-d { color: var(--gold-tinta); }
 .dfa .nt-row .tipo-opcoes { margin: 0; padding: 3px; }
 .dfa .nt-row .tipo-opcao { padding: 7px 14px !important; }
+
+/* Agenda: interruptores no menu (22/12/2026). */
+.agmm-interruptor { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 0 4px; border-bottom: 1px solid var(--border); font-size: 16px; font-weight: 500; color: var(--text); }
+.agmm-interruptor:last-child { border-bottom: 0; }
+.agmm-interruptor > span { display: flex; align-items: center; gap: 12px; }
+.agm-fora-pilula { display: inline-flex; align-items: center; gap: 6px; margin: 2px 0 10px; padding: 7px 12px; border-radius: 999px; border: 1px solid rgba(var(--gold-rgb), .5); background: rgba(var(--gold-rgb), .12); color: var(--text); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }

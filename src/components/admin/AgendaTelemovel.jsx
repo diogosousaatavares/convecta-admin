@@ -17,7 +17,7 @@ import { diaEspecial } from '@/lib/feriados';
 
 /* A barra da confirmação automática (23/10/2026). A mesma regra que está em
    Parâmetros e em Marcações: `params.autoConfirm`, ligada por omissão. */
-function BarraAutoConfirmar() {
+function BarraAutoConfirmar({ linha = false }) {
   const data = useStore();
   const toast = useToast();
   const [aGravar, setAGravar] = useState(false);
@@ -29,6 +29,14 @@ function BarraAutoConfirmar() {
     catch (e) { toast.error('Não ficou gravado', e.message); }
     finally { setAGravar(false); }
   };
+  if (linha) {
+    return (
+      <div className="agmm-interruptor">
+        <span><CheckCircle2 size={19} />Marcações entram confirmadas</span>
+        <Toggle checked={ligado} disabled={aGravar} onChange={trocar} />
+      </div>
+    );
+  }
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '0 -16px 12px', padding: '10px 16px',
       background: ligado ? 'rgba(var(--gold-rgb), .12)' : 'var(--elevated)', borderTop: '1px solid var(--border)', borderBottom: '1px solid var(--border)' }}>
@@ -346,6 +354,17 @@ export default function AgendaTelemovel({
             <button type="button" onClick={() => fecharMenu(() => setLegendaAberta(true))}><span><Info size={19} />Legenda</span><ChevronRight size={18} /></button>
             {onDefinicoes && <button type="button" data-tour="agenda-definicoes" onClick={() => fecharMenu(onDefinicoes)}><span><Settings size={19} />Definições da agenda</span><ChevronRight size={18} /></button>}
           </div>
+          {/* 22/12/2026 (Diogo: «a agenda tem de ser o melhor possível»): os
+              dois interruptores saíram de cima da agenda — vivem aqui. */}
+          <div className="agmm-linhas">
+            <BarraAutoConfirmar linha />
+            {setForaDoHorario && (
+              <div className="agmm-interruptor">
+                <span><Clock3 size={19} />Marcar fora do horário</span>
+                <Toggle checked={foraDoHorario} onChange={() => setForaDoHorario(!foraDoHorario)} />
+              </div>
+            )}
+          </div>
         </div>, document.body)}
 
       {mode === 'mes' ? vistaMes : mode === 'grid' ? (
@@ -359,19 +378,11 @@ export default function AgendaTelemovel({
             </button>
           </div>
 
-          {/* 23/10/2026: a confirmação automática à vista, entre o nome e a
-              agenda. Ligada: o que entra pela app fica logo confirmado. */}
-          <BarraAutoConfirmar />
 
           {/* ---- A grelha do dia ---- */}
-          {setForaDoHorario && (
-            <button type="button" onClick={() => setForaDoHorario(!foraDoHorario)}
-              style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', margin: '6px 0 8px', padding: '9px 12px', borderRadius: 10, cursor: 'pointer', fontFamily: 'inherit', fontSize: 14, fontWeight: 600, textAlign: 'left',
-                border: `1px solid ${foraDoHorario ? 'var(--gold)' : 'var(--border)'}`, background: foraDoHorario ? 'rgba(var(--gold-rgb),0.10)' : 'transparent', color: 'var(--text)' }}>
-              <span style={{ width: 34, height: 20, borderRadius: 10, background: foraDoHorario ? 'var(--gold)' : 'var(--border)', position: 'relative', flexShrink: 0 }}>
-                <span style={{ position: 'absolute', top: 2, left: foraDoHorario ? 16 : 2, width: 16, height: 16, borderRadius: 8, background: '#fff', transition: 'left .15s' }} />
-              </span>
-              <span style={{ flex: 1 }}>Marcar fora do horário <span style={{ color: 'var(--text-sec)', fontWeight: 500 }}>· só a equipa vê</span></span>
+          {setForaDoHorario && foraDoHorario && (
+            <button type="button" className="agm-fora-pilula" onClick={() => setForaDoHorario(false)}>
+              <Clock3 size={14} /> Fora do horário · só a equipa vê <X size={14} />
             </button>
           )}
           {!mostra ? (
