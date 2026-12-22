@@ -97,6 +97,27 @@ export default function AvisoPush({ businessId, userId, papel, texto, comTeste =
   const noIPhone = estado === 'precisa-ecra';
   const recusado = estado === 'negado';
 
+  /* 22/12/2026 (Diogo: «muito texto»): no painel é uma linha curta —
+     sino, três palavras e o botão. */
+  if (papel === 'admin' && !texto) {
+    return (
+      <div className={`aviso-curto${recusado ? ' bloqueado' : ''}`}>
+        <span className="aviso-curto-ico">{recusado ? <BellOff size={18} /> : <Bell size={18} />}</span>
+        <span className="aviso-curto-txt">
+          <b>{recusado ? 'Avisos bloqueados' : 'Avisos desligados'}</b>
+          <small>{recusado ? 'Liga nas definições do browser' : noIPhone ? 'Guarda a app no ecrã principal' : 'Liga para saberes na hora'}</small>
+          {erro && <small className="aviso-push-erro">{erro}</small>}
+        </span>
+        {!recusado && (
+          <button type="button" className="aviso-curto-btn" disabled={aPedir}
+            onClick={noIPhone ? () => window.dispatchEvent(new Event('convecta-guardar-ecra')) : ligar}>
+            {aPedir ? '…' : 'Ligar'}
+          </button>
+        )}
+      </div>
+    );
+  }
+
   /* No iPhone a faixa inteira e o botao: abre o tutorial. */
   if (noIPhone) {
     return (
