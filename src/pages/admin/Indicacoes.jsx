@@ -94,24 +94,25 @@ export default function Indicacoes() {
 
         {/* Como funciona — 3 passos, sem textos para ler */}
         <section className="ind-top">
-          <h2>Ganha <b>{VALOR} €</b> por cada amigo</h2>
+          <div className="ind-top-brilho" aria-hidden="true" />
+          <div className="ind-eyebrow">Convida e ganha</div>
+          <h2><b>{VALOR} €</b><span>por cada amigo</span></h2>
           <div className="ind-passos">
             {PASSOS.map(({ Icone, t }, k) => (
               <div key={k} className="ind-passo">
-                <span className="ind-passo-n">{k + 1}</span>
-                <Icone size={22} />
+                <span className="ind-passo-ico"><Icone size={18} /></span>
                 <p>{t}</p>
               </div>
             ))}
           </div>
-          <p className="ind-top-nota">Em dinheiro, sem limite. 3 amigos são {VALOR * 3} €.</p>
-          <button type="button" className="ind-regras-link" onClick={() => setVerRegras(true)}>
-            Quando é válido — ver regras <ChevronRight size={16} />
-          </button>
+          <div className="ind-top-rodape">
+            <span>Sem limite · 3 amigos = {VALOR * 3} €</span>
+            <button type="button" className="ind-regras-link" onClick={() => setVerRegras(true)}>Regras <ChevronRight size={15} /></button>
+          </div>
         </section>
 
         {/* O código e o link */}
-        <div className="ind-bloco">
+        <div className="ind-bloco ind-cartao">
           <div className="nt-titulo">O teu código</div>
           <button type="button" className="ind-codigo" onClick={() => codigo && copiar(codigo, 'cod')}>
             <span>{codigo || '…'}</span>
@@ -127,8 +128,8 @@ export default function Indicacoes() {
         </div>
 
         {/* Onde receber */}
-        <div className="ind-bloco">
-          <div className="nt-titulo">Onde queres receber os {VALOR} €</div>
+        <div className="ind-bloco ind-cartao">
+          <div className="nt-titulo">Onde recebes</div>
           <div className="ind-tipo">
             <button type="button" className={tipoRecebe === 'mbway' ? 'on' : ''} onClick={() => setTipoRecebe('mbway')}>MB WAY</button>
             <button type="button" className={tipoRecebe === 'iban' ? 'on' : ''} onClick={() => setTipoRecebe('iban')}>IBAN</button>
@@ -253,47 +254,59 @@ export default function Indicacoes() {
 }
 
 const CSS = `
-.ind { max-width: 640px; display: grid; gap: 22px; }
+.ind { max-width: 640px; display: grid; gap: 18px; }
 .po-nowrap { white-space: nowrap; }
 
-/* Topo — como funciona */
-.ind-top { text-align: center; padding: 4px 0 2px; display: grid; gap: 16px; justify-items: center; }
-.ind-top h2 { font-family: var(--font-head); font-size: clamp(26px, 6vw, 34px); margin: 0; color: var(--text); }
-.ind-top h2 b { color: var(--gold-tinta); }
-.ind-passos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; }
-.ind-passo { position: relative; display: grid; gap: 8px; justify-items: center; padding: 18px 8px 14px; border-radius: 16px; border: 1px solid var(--border); background: var(--surface); }
-.ind-passo-n { position: absolute; top: 8px; left: 10px; font-size: 12px; font-weight: 800; color: var(--text-ter); }
-.ind-passo svg { color: var(--gold-tinta); }
-.ind-passo p { margin: 0; font-size: 13.5px; font-weight: 600; color: var(--text); line-height: 1.25; }
-.ind-top-nota { margin: 0; color: var(--text-sec); font-size: 14.5px; }
-.ind-regras-link { display: inline-flex; align-items: center; gap: 2px; padding: 6px 2px; border: 0; background: transparent; color: var(--gold-tinta); font: inherit; font-weight: 700; font-size: 14.5px; cursor: pointer; }
+/* 22/12/2026 (Diogo): com as cores da Convecta — preto e amarelo, vidro. */
+.ind-top { position: relative; overflow: hidden; isolation: isolate; display: grid; gap: 18px; justify-items: center; text-align: center;
+  padding: 26px 18px 18px; border-radius: 24px; background: #0E0E10; color: #fff;
+  box-shadow: 0 20px 44px rgba(0,0,0,.22), 0 0 0 1px rgba(255,255,255,.06) inset; }
+.ind-top-brilho { position: absolute; z-index: -1; width: 320px; height: 320px; left: 50%; top: -170px; transform: translateX(-50%); border-radius: 50%;
+  background: radial-gradient(circle, rgba(var(--gold-rgb), .45), transparent 65%); filter: blur(6px); animation: ind-respira 5s ease-in-out infinite; }
+@keyframes ind-respira { 0%, 100% { opacity: .7; } 50% { opacity: 1; } }
+.ind-eyebrow { font-size: 12px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
+.ind-top h2 { margin: -6px 0 0; display: grid; gap: 2px; font-family: var(--font-head); line-height: 1; }
+.ind-top h2 b { font-size: clamp(52px, 15vw, 68px); font-weight: 800; letter-spacing: -.04em; color: var(--gold); text-shadow: 0 6px 30px rgba(var(--gold-rgb), .35); }
+.ind-top h2 span { font-size: 20px; font-weight: 600; letter-spacing: -.01em; color: rgba(255,255,255,.88); }
+.ind-passos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; }
+.ind-passo { display: grid; gap: 8px; justify-items: center; padding: 14px 6px 12px; border-radius: 16px;
+  background: linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.03)); border: 1px solid rgba(255,255,255,.10); }
+.ind-passo-ico { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; color: #111;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 78%, #fff), var(--gold)); box-shadow: 0 4px 12px rgba(var(--gold-rgb), .3); }
+.ind-passo p { margin: 0; font-size: 13px; font-weight: 600; color: #fff; line-height: 1.2; }
+.ind-top-rodape { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.08); font-size: 13.5px; color: rgba(255,255,255,.7); }
+.ind-regras-link { display: inline-flex; align-items: center; gap: 2px; padding: 6px 0; border: 0; background: transparent; color: var(--gold); font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; }
 
 .ind-bloco { display: grid; gap: 10px; }
-.nt-titulo { font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-ter); }
-.ind-codigo { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 18px; border-radius: 14px; border: 1.5px dashed var(--gold); background: rgba(var(--gold-rgb), .06); color: var(--text); font: inherit; cursor: pointer; }
-.ind-codigo span { font-family: var(--font-head); font-size: 26px; font-weight: 700; letter-spacing: .04em; }
+.ind-cartao { padding: 16px; border-radius: 20px; background: var(--surface); border: 1px solid var(--border); box-shadow: 0 6px 20px rgba(0,0,0,.04); }
+.nt-titulo { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-ter); }
+.ind-codigo { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-radius: 14px; border: 0;
+  background: rgba(var(--gold-rgb), .10); color: var(--text); font: inherit; cursor: pointer; }
+.ind-codigo span { font-family: var(--font-head); font-size: 26px; font-weight: 800; letter-spacing: .03em; }
 .ind-codigo svg { color: var(--gold-tinta); flex-shrink: 0; }
-.ind-link { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text-sec); font: inherit; cursor: pointer; }
-.ind-link-txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+.ind-link { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 2px; border: 0; background: transparent; color: var(--text-sec); font: inherit; cursor: pointer; }
+.ind-link-txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; }
 .ind-link svg { flex-shrink: 0; color: var(--text-ter); }
-.ind-partilhar { min-height: 52px; border-radius: 999px; border: 0; background: var(--text); color: var(--surface); font: inherit; font-size: 16px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer; }
+.ind-partilhar { min-height: 54px; border-radius: 16px; border: 1px solid rgba(255,255,255,.55); color: #111; font: inherit; font-size: 16px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 78%, #fff), var(--gold)); box-shadow: 0 8px 22px rgba(var(--gold-rgb), .35), inset 0 1px 0 rgba(255,255,255,.6); }
+.ind-partilhar:active { transform: scale(.98); }
 .ind-partilhar:disabled { opacity: .5; }
-.ind-tipo { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 999px; background: var(--elevated); border: 1px solid var(--border); max-width: 300px; }
-.ind-tipo button { min-height: 40px; border: 0; border-radius: 999px; background: transparent; color: var(--text-sec); font: inherit; font-weight: 700; font-size: 15px; cursor: pointer; }
-.ind-tipo button.on { background: var(--text); color: var(--surface); }
+.ind-tipo { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 14px; background: var(--elevated); border: 1px solid var(--border); }
+.ind-tipo button { min-height: 42px; border: 0; border-radius: 11px; background: transparent; color: var(--text-sec); font: inherit; font-weight: 700; font-size: 15px; cursor: pointer; }
+.ind-tipo button.on { background: #111; color: #fff; }
 .ind-recebe { display: flex; gap: 8px; }
-.ind-recebe input { flex: 1; min-width: 0; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; font-size: 15px; }
-.ind-recebe button { padding: 0 18px; border-radius: 12px; border: 0; background: var(--text); color: var(--surface); font: inherit; font-weight: 700; cursor: pointer; white-space: nowrap; }
-.ind-recebe button:disabled { opacity: .5; }
+.ind-recebe input { flex: 1; min-width: 0; padding: 13px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font: inherit; font-size: 15px; }
+.ind-recebe button { padding: 0 18px; border-radius: 12px; border: 0; background: #111; color: #fff; font: inherit; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.ind-recebe button:disabled { opacity: .4; }
 .ind-nota { margin: 0; font-size: 13px; color: var(--text-ter); line-height: 1.5; }
-.ind-ganho { border-radius: 16px; border: 1px solid var(--border); background: var(--surface); padding: 18px; }
+.ind-ganho { border-radius: 20px; border: 1px solid rgba(22,163,74,.3); background: rgba(22,163,74,.07); padding: 18px; }
 .ind-ganho > div:first-child { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .ind-ganho span { color: var(--text-sec); font-size: 14px; }
 .ind-ganho b { font-family: var(--font-head); font-size: 34px; color: var(--success); }
 .ind-ganho-sub { margin-top: 6px; font-size: 13.5px; color: var(--text-sec); display: flex; align-items: center; gap: 6px; }
-.ind-vazio { padding: 24px 0; text-align: center; color: var(--text-ter); font-size: 14.5px; }
+.ind-vazio { padding: 22px 0; text-align: center; color: var(--text-ter); font-size: 14.5px; }
 .ind-amigos { display: grid; gap: 10px; }
-.ind-amigo { border: 1px solid var(--border); border-radius: 14px; background: var(--surface); padding: 13px 14px; display: grid; gap: 9px; }
+.ind-amigo { border: 1px solid var(--border); border-radius: 16px; background: var(--surface); padding: 14px; display: grid; gap: 9px; }
 .ind-amigo-topo { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .ind-amigo-topo b { font-size: 15px; color: var(--text); }
 .ind-passinhos { display: flex; align-items: center; gap: 0; flex-wrap: wrap; }
@@ -304,6 +317,7 @@ const CSS = `
 .ind-traco { width: 16px; height: 2px; background: var(--border); margin: 0 5px; flex-shrink: 0; }
 .ind-traco.on { background: var(--success); }
 .ind-amigo-prox { font-size: 13px; color: var(--text-sec); line-height: 1.4; }
+@media (prefers-reduced-motion: reduce) { .ind-top-brilho { animation: none; } }
 
 /* Regras (modal) */
 .ind-regras { display: grid; gap: 18px; }
