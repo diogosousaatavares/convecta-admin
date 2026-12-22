@@ -3683,3 +3683,33 @@ html:not(.theme-light) .aviso-curto-btn { background: var(--gold); color: #111; 
 .agmm-interruptor:last-child { border-bottom: 0; }
 .agmm-interruptor > span { display: flex; align-items: center; gap: 12px; }
 .agm-fora-pilula { display: inline-flex; align-items: center; gap: 6px; margin: 2px 0 10px; padding: 7px 12px; border-radius: 999px; border: 1px solid rgba(var(--gold-rgb), .5); background: rgba(var(--gold-rgb), .12); color: var(--text); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+
+/* ── Nova marcação e Mudar a hora (22/12/2026): tocar em vez de listas ── */
+.nm-servicos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-height: 260px; overflow-y: auto; padding: 2px; }
+.nm-svc { display: grid; gap: 2px; text-align: left; padding: 11px 12px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); font: inherit; color: var(--text); cursor: pointer; min-width: 0; }
+.nm-svc b { font-size: 14.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nm-svc span { font-size: 12.5px; color: var(--text-sec); }
+.nm-svc.on { border-color: rgba(var(--gold-rgb), .8); background: rgba(var(--gold-rgb), .12); box-shadow: 0 0 0 1px rgba(var(--gold-rgb), .5) inset; }
+.nm-pros { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px; }
+.nm-pros::-webkit-scrollbar { display: none; }
+.nm-pro { flex-shrink: 0; display: grid; justify-items: center; gap: 6px; padding: 10px 12px; min-width: 76px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); font: inherit; font-size: 13.5px; font-weight: 600; color: var(--text); cursor: pointer; }
+.nm-pro.on { border-color: rgba(var(--gold-rgb), .8); background: rgba(var(--gold-rgb), .12); }
+.nm-quando { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+.nm-quando label { display: grid; gap: 5px; font-size: 13px; font-weight: 600; color: var(--text-sec); }
+.nm-quando .input { margin: 0; text-align: center; font-size: 16px; font-weight: 600; }
+.nm-repetir { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; padding: 8px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.nm-repetir > span { font-size: 15px; font-weight: 600; }
+.nm-repetir .select { min-height: 40px; width: auto; }
+.nm-criar { width: 100%; min-height: 54px; border-radius: 14px; border: 1px solid rgba(255,255,255,.55); color: #111; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 78%, #fff), var(--gold)); box-shadow: 0 8px 22px rgba(var(--gold-rgb), .32), inset 0 1px 0 rgba(255,255,255,.6); }
+.nm-criar:disabled { opacity: .5; box-shadow: none; }
+.nm-criar.perigo { background: #DC2626; color: #fff; box-shadow: none; }
+.rg { display: grid; gap: 12px; }
+.rg-resumo { padding: 14px 16px; border-radius: 16px; background: var(--elevated); border: 1px solid var(--border); display: grid; gap: 2px; }
+.rg-resumo b { font-size: 16px; }
+.rg-resumo > span { font-size: 13.5px; color: var(--text-sec); }
+.rg-de-para { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 8px; font-size: 14.5px; }
+.rg-de-para s { color: var(--text-ter); }
+.rg-de-para i { font-style: normal; color: var(--text-ter); }
+.rg-de-para strong { color: var(--text); }
+.rg .nm-quando { margin: 0; }

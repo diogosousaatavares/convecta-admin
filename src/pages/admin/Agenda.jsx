@@ -1018,32 +1018,38 @@ export default function Agenda() {
               <div className="text-sm mt-8" style={{ color: 'var(--text-sec)' }}>Marcação sem ficha: conta na receita e na comissão, não dá carimbos.</div>
             )}
           </div>
+          {/* 22/12/2026 (Diogo: «premium»): escolher a tocar, não em listas. */}
           <div className="field">
             <label className="label">Serviço</label>
-            <select className="select" value={quick.serviceId} onChange={e => { setQuick(f => ({ ...f, serviceId: e.target.value })); setQuickError(''); }}>
-              <option value="">Selecionar…</option>
-              {data.services.filter(s => s.isActive && !s.extra).map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
-            </select>
+            <div className="nm-servicos">
+              {data.services.filter(s => s.isActive && !s.extra).map(s => (
+                <button key={s.id} type="button" className={`nm-svc${quick.serviceId === s.id ? ' on' : ''}`}
+                  onClick={() => { setQuick(f => ({ ...f, serviceId: s.id })); setQuickError(''); }}>
+                  <b>{s.name}</b><span>{Number(s.durationMinutes) || 30} min · {formatPrice(Number(s.price) || 0)}</span>
+                </button>
+              ))}
+            </div>
             {quickError && <div className="text-sm mt-8" style={{ color: 'var(--error)' }}>{quickError}</div>}
           </div>
-          <div className="field">
-            <label className="label">{nicho().Pro}</label>
-            <select className="select" value={quick.professionalId} disabled={!!so} onChange={e => setQuick(f => ({ ...f, professionalId: e.target.value }))}>
-              <option value="">Selecionar…</option>
-              {data.professionals.filter(p => (!so || p.id === so) && fazOServico(data.services.find(s => s.id === quick.serviceId), p.id)).map(p => <option key={p.id} value={p.id}>{nomeSemRepetir(data.professionals, p, p.role || p.email)}</option>)}
-            </select>
-          </div>
-          <div className="field">
-            <label className="label">Dia</label>
-            <input type="date" className="input" value={quick.data || date} onChange={e => { setQuick(f => ({ ...f, data: e.target.value })); setAvisoPassado(false); }} />
-          </div>
-          <div className="field">
-            <label className="label">Hora de início</label>
-            <input type="time" className="input" value={quick.startTime} onChange={e => { setQuick(f => ({ ...f, startTime: e.target.value })); setAvisoPassado(false); }} />
+          {!so && (
+            <div className="field">
+              <label className="label">{nicho().Pro}</label>
+              <div className="nm-pros">
+                {data.professionals.filter(p => fazOServico(data.services.find(s => s.id === quick.serviceId), p.id)).map(p => (
+                  <button key={p.id} type="button" className={`nm-pro${quick.professionalId === p.id ? ' on' : ''}`} onClick={() => setQuick(f => ({ ...f, professionalId: p.id }))}>
+                    <Avatar name={p.name} size="sm" /><span>{nomeSemRepetir(data.professionals, p, p.role || p.email).split(' ')[0]}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+          <div className="nm-quando">
+            <label><span>Dia</span><input type="date" className="input" value={quick.data || date} onChange={e => { setQuick(f => ({ ...f, data: e.target.value })); setAvisoPassado(false); }} /></label>
+            <label><span>Hora</span><input type="time" step="300" className="input" value={quick.startTime} onChange={e => { setQuick(f => ({ ...f, startTime: e.target.value })); setAvisoPassado(false); }} /></label>
           </div>
           {/* 07/12/2026 (Dulce): clientes fixos. */}
-          <div className="field">
-            <label className="label">Repetir</label>
+          <div className="nm-repetir">
+            <span>Repetir</span>
             <div style={{ display: 'flex', gap: 8 }}>
               <select className="select" style={{ flex: 2 }} value={quick.repetir || '0'} onChange={e => setQuick(f => ({ ...f, repetir: e.target.value }))}>
                 <option value="0">Não repete</option>
@@ -1110,11 +1116,11 @@ export default function Agenda() {
               Essa hora já passou. Se for um corte que já foi feito, toca outra vez para marcar.
             </div>
           )}
-          <div className="ag-detail-actions" style={{ justifyContent: 'flex-end' }}>
-            <Button size="sm" variant="secondary" onClick={() => setQuickOpen(false)}>Cancelar</Button>
-            <Button size="sm" variant={avisoPassado ? 'danger' : 'primary'} onClick={submitQuick} disabled={aGravarQuick}>
+          <div className="ck-botoes">
+            <button type="button" className={`nm-criar${avisoPassado ? ' perigo' : ''}`} onClick={submitQuick} disabled={aGravarQuick}>
               {aGravarQuick ? 'A gravar…' : avisoPassado ? 'Marcar mesmo assim' : 'Criar marcação'}
-            </Button>
+            </button>
+            <button type="button" className="cd-voltar" onClick={() => setQuickOpen(false)}>Cancelar</button>
           </div>
         </div>
       </Modal>
@@ -1138,36 +1144,33 @@ export default function Agenda() {
         }}
       />
 
-      <Modal open={!!reagendar} onClose={() => setReagendar(null)} title="Re-agendar">
-        {reagendar && (
-          <div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-              <div className="field" style={{ margin: 0 }}>
-                <label className="label">Dia</label>
-                <input className="input" type="date" value={novaHora.dia}
-                  onChange={e => setNovaHora(v => ({ ...v, dia: e.target.value }))} />
+      <Modal open={!!reagendar} onClose={() => setReagendar(null)} title="Mudar a hora">
+        {reagendar && (() => {
+          const cli = data.customers.find(c => c.id === reagendar.customerId);
+          const svc = data.services.find(x => x.id === reagendar.serviceId);
+          return (
+            <div className="rg">
+              <div className="rg-resumo">
+                <b>{cli?.name || 'Cliente'}</b>
+                <span>{svc?.name || reagendar.serviceNameSnapshot || 'Serviço'}</span>
+                <div className="rg-de-para">
+                  <s>{formatDate(reagendar.date)} · {reagendar.startTime}</s>
+                  <i>→</i>
+                  <strong>{novaHora.dia === reagendar.date ? 'mesmo dia' : formatDate(novaHora.dia)} · {novaHora.hora || '—'}</strong>
+                </div>
               </div>
-              <div className="field" style={{ margin: 0 }}>
-                <label className="label">Hora</label>
-                <input className="input" type="time" value={novaHora.hora}
-                  onChange={e => setNovaHora(v => ({ ...v, hora: e.target.value }))} />
+              <div className="nm-quando">
+                <label><span>Dia</span><input className="input" type="date" value={novaHora.dia} onChange={e => setNovaHora(v => ({ ...v, dia: e.target.value }))} /></label>
+                <label><span>Hora</span><input className="input" type="time" step="300" value={novaHora.hora} onChange={e => setNovaHora(v => ({ ...v, hora: e.target.value }))} /></label>
+              </div>
+              <input className="input" maxLength={140} value={novaHora.motivo} onChange={e => setNovaHora(v => ({ ...v, motivo: e.target.value }))} placeholder="Motivo (opcional, vai na mensagem)" />
+              <div className="ck-botoes">
+                <button type="button" className="nm-criar" disabled={aReagendar || !novaHora.dia || !novaHora.hora} onClick={confirmarReagendar}>{aReagendar ? 'A mudar…' : 'Mudar e avisar o cliente'}</button>
+                <button type="button" className="cd-voltar" onClick={() => setReagendar(null)}>Deixa estar</button>
               </div>
             </div>
-            <div className="field" style={{ marginTop: 10 }}>
-              <label className="label">Porquê (vai na mensagem)</label>
-              <input className="input" maxLength={140} value={novaHora.motivo}
-                onChange={e => setNovaHora(v => ({ ...v, motivo: e.target.value }))}
-                placeholder="Ex.: tenho um imprevisto a essa hora" />
-            </div>
-            <div style={{ display: 'flex', gap: 9, marginTop: 14, flexWrap: 'wrap' }}>
-              <Button variant="primary" disabled={aReagendar || !novaHora.dia || !novaHora.hora}
-                onClick={confirmarReagendar}>
-                {aReagendar ? 'A mudar…' : 'Mudar e avisar'}
-              </Button>
-              <Button variant="secondary" onClick={() => setReagendar(null)}>Deixa estar</Button>
-            </div>
-          </div>
-        )}
+          );
+        })()}
       </Modal>
 
       <ConfirmacaoHora />
