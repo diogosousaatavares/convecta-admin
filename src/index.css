@@ -3647,3 +3647,33 @@ html:not(.theme-light) .aviso-curto-btn { background: var(--gold); color: #111; 
 @keyframes pagina-suave { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .pagina-desliza, .pagina-desliza.volta { animation: none !important; } }
 .fam-tabs { scroll-behavior: smooth; }
+
+/* Avaliações: filtros em pastilhas (22/12/2026). */
+.av-filtros { display: grid; gap: 8px; margin-bottom: 14px; }
+.av-chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px 0; }
+.av-chips::-webkit-scrollbar { display: none; }
+.av-chips button { flex-shrink: 0; min-height: 38px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text-sec); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.av-chips button.on { color: #111; border-color: transparent; background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 78%, #fff), var(--gold)); box-shadow: 0 3px 10px rgba(var(--gold-rgb), .28); }
+/* «Notificações ligadas» numa linha curta (22/12/2026). */
+.push-linha { padding: 6px 6px 6px 12px; border-radius: 12px; font-size: 13.5px; flex-wrap: nowrap; }
+.push-linha > button { min-height: 30px; padding: 4px 12px; font-size: 13px; }
+
+/* ── Definições › Agenda (22/12/2026: «muito chato»): uma lista de
+   definições como no iPhone — um cartão, secções pequenas, linhas limpas. ── */
+.dfa { max-width: 720px; padding: 6px 16px 10px; border-radius: 20px; background: var(--surface); border: 1px solid var(--border); box-shadow: 0 6px 20px rgba(0,0,0,.04); }
+.dfa .prod-sec { margin: 18px 0 6px !important; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-ter); display: flex; align-items: center; gap: 6px; }
+.dfa .prod-sec:first-child { margin-top: 12px !important; }
+.dfa .nt-row { padding: 10px 0 !important; min-height: 52px; border-bottom: 1px solid var(--border); }
+.dfa .nt-row:last-of-type { border-bottom: 0; }
+.dfa .nt-txt b { font-size: 15.5px; font-weight: 600; }
+.dfa .nt-txt span { font-size: 13px; }
+.dfa-sel { min-width: 0 !important; width: auto !important; max-width: 50%; min-height: 38px !important; padding: 0 30px 0 12px !important; border-radius: 10px !important; font-size: 14.5px !important; font-weight: 600; background-color: var(--elevated) !important; }
+.dfa .tipo-opcoes { gap: 6px; padding: 4px; border-radius: 14px; background: var(--elevated); border: 1px solid var(--border); margin: 4px 0 8px; }
+.dfa .tipo-opcao { padding: 10px 12px !important; border: 0 !important; border-radius: 11px !important; background: transparent !important; box-shadow: none !important; min-height: 0 !important; }
+.dfa .tipo-opcao .tipo-opcao-t { font-size: 14.5px; }
+.dfa .tipo-opcao .tipo-opcao-d { font-size: 12px; }
+.dfa .tipo-opcao.on, .dfa .tipo-opcao[aria-checked="true"] { background: var(--surface) !important; box-shadow: 0 2px 8px rgba(0,0,0,.08) !important; }
+.dfa .tipo-opcao.on .tipo-opcao-t, .dfa .tipo-opcao[aria-checked="true"] .tipo-opcao-t { color: var(--text); }
+.dfa .tipo-opcao.on .tipo-opcao-d, .dfa .tipo-opcao[aria-checked="true"] .tipo-opcao-d { color: var(--gold-tinta); }
+.dfa .nt-row .tipo-opcoes { margin: 0; padding: 3px; }
+.dfa .nt-row .tipo-opcao { padding: 7px 14px !important; }

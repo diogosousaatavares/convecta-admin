@@ -71,15 +71,22 @@ export default function Reviews() {
       </Card>
 
       <Card className="card-pad">
-        <div className="flex gap-12 mb-16" style={{ flexWrap: 'wrap' }}>
-          <select className="select" style={{ maxWidth: 200 }} value={proFilter} onChange={e => setProFilter(e.target.value)}>
-            <option value="all">Todos os profissionais</option>
-            {data.professionals.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
-          </select>
-          <select className="select" style={{ maxWidth: 160 }} value={ratingFilter} onChange={e => setRatingFilter(e.target.value)}>
-            <option value="all">Todas as estrelas</option>
-            <option value="5">5★</option><option value="4">4★</option><option value="3">3★</option><option value="2">2★</option><option value="1">1★</option>
-          </select>
+        {/* 22/12/2026 (Diogo: «premium, a bater certinho»): filtros em
+            pastilhas iguais, em vez de duas caixas de escolha. */}
+        <div className="av-filtros">
+          <div className="av-chips" role="tablist" aria-label="Estrelas">
+            {['all', '5', '4', '3', '2', '1'].map(v => (
+              <button key={v} type="button" className={ratingFilter === v ? 'on' : ''} onClick={() => setRatingFilter(v)}>{v === 'all' ? 'Todas' : `${v}★`}</button>
+            ))}
+          </div>
+          {data.professionals.length > 1 && (
+            <div className="av-chips" role="tablist" aria-label="Profissional">
+              <button type="button" className={proFilter === 'all' ? 'on' : ''} onClick={() => setProFilter('all')}>Toda a equipa</button>
+              {data.professionals.map(p => (
+                <button key={p.id} type="button" className={proFilter === p.id ? 'on' : ''} onClick={() => setProFilter(p.id)}>{p.name.split(' ')[0]}</button>
+              ))}
+            </div>
+          )}
         </div>
 
         {reviews.length === 0 ? (

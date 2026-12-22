@@ -83,7 +83,7 @@ export default function AvisoPush({ businessId, userId, papel, texto, comTeste =
     return (
       <div className="push-linha">
         <Check size={15} />
-        <span>Notificações ligadas neste aparelho.</span>
+        <span>Avisos ligados</span>
         <button type="button" onClick={testar} disabled={teste === 'a-enviar'}>
           {teste === 'a-enviar' ? 'A enviar…' : 'Testar'}
         </button>
