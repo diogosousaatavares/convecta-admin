@@ -14,6 +14,7 @@ import Toggle from '@/components/admin/Toggle';
 import { useToast } from '@/components/ui/ToastContext';
 import { esticar, FORA_INI, FORA_FIM } from '@/components/admin/AgendaCalendar';
 import { diaEspecial } from '@/lib/feriados';
+import { useDestaque, mesmoNome, irPara, PISCA_MS } from '@/lib/destaque';
 
 /* A barra da confirmação automática (23/10/2026). A mesma regra que está em
    Parâmetros e em Marcações: `params.autoConfirm`, ligada por omissão. */
@@ -160,6 +161,29 @@ export default function AgendaTelemovel({
   useEffect(() => {
     if (!professionals.some(p => p.id === proId)) setProId(professionals[0]?.id || '');
   }, [professionals, proId]);
+
+  /*
+   * Vindo de um aviso do sino (22/12/2026): encontra a marcação, muda para o
+   * profissional dela, leva-a ao meio do ecrã e põe-na a piscar 10 s.
+   */
+  const [destaque, destaqueFeito] = useDestaque('marcacao');
+  const [aPiscar, setAPiscar] = useState(null);
+  useEffect(() => {
+    if (!destaque || (destaque.dia && destaque.dia !== date)) return;
+    const alvo = appts.find(a => destaque.id && a.id === destaque.id)
+      || appts.filter(a => !a.blocked && a.startTime === destaque.hora)
+        .find(a => !destaque.cliente || mesmoNome(customers.find(c => c.id === a.customerId)?.name, destaque.cliente))
+      || appts.find(a => !a.blocked && a.startTime === destaque.hora);
+    if (!alvo) return; // ainda a carregar: tenta outra vez quando chegarem
+    destaqueFeito();
+    if (mode && mode !== 'grid' && setMode) setMode('grid');
+    if (alvo.professionalId) setProId(alvo.professionalId);
+    setAPiscar(alvo.id);
+    irPara(`[data-marc="${alvo.id}"]`);
+    // Sem limpeza no efeito: as marcações recarregam e isso cancelava o fim.
+    setTimeout(() => setAPiscar(p => (p === alvo.id ? null : p)), PISCA_MS);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [destaque, appts, date, customers]);
 
   const pro = professionals.find(p => p.id === proId) || professionals[0];
   const semana = useMemo(() => semanaDe(date), [date]);
@@ -463,7 +487,8 @@ export default function AgendaTelemovel({
                       <button
                         type="button"
                         key={a.id}
-                        className={`agm-bloco ${est.cor}${curto ? ' curto' : ''}`}
+                        data-marc={a.id}
+                        className={`agm-bloco ${est.cor}${curto ? ' curto' : ''}${aPiscar === a.id ? ' destaque' : ''}`}
                         // 02/12/2026: o bloqueio fica por baixo das marcações (ver AgendaCalendar).
                         style={{ top: topo, height: alt, zIndex: a.blocked ? 1 : 2, ...(a.usaPack && !a.blocked ? { boxShadow: 'inset 4px 0 0 var(--gold)' } : null),
                           ...(a.cor ? { background: `color-mix(in srgb, ${a.cor} 18%, var(--surface, #fff))`, borderColor: a.cor } : null),

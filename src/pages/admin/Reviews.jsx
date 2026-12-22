@@ -1,5 +1,6 @@
 import PageInfo from '@/components/admin/PageInfo';
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
+import { useDestaque, mesmoNome, irPara, PISCA_MS } from '@/lib/destaque';
 import { Star, Trash2, Eye, EyeOff, MessageSquare } from 'lucide-react';
 import AdminLayout from '@/components/AdminLayout';
 import { Card, Avatar, Button, EmptyState, Stars, Modal } from '@/components/ui';
@@ -22,6 +23,25 @@ export default function Reviews() {
       .filter(r => ratingFilter === 'all' || String(r.rating) === ratingFilter)
       .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
   }, [data.reviews, proFilter, ratingFilter]);
+
+  /* Vindo do sino (22/12/2026): abre a avaliação do aviso e fá-la piscar. */
+  const [destaque, destaqueFeito] = useDestaque('avaliacao');
+  const [aPiscar, setAPiscar] = useState(null);
+  useEffect(() => {
+    if (!destaque || !data.reviews.length) return;
+    const nomeDe = r => (data.customers || []).find(c => c.id === r.customerId)?.name;
+    const recentes = [...data.reviews].sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+    const alvo = recentes.find(r => (!destaque.estrelas || r.rating === destaque.estrelas) && mesmoNome(nomeDe(r), destaque.cliente))
+      || recentes.find(r => !destaque.estrelas || r.rating === destaque.estrelas);
+    if (!alvo) return;
+    destaqueFeito();
+    setProFilter('all'); setRatingFilter('all');
+    setAPiscar(alvo.id);
+    irPara(`[data-rev="${alvo.id}"]`);
+    setTimeout(() => setAberta(alvo), 700);
+    setTimeout(() => setAPiscar(p => (p === alvo.id ? null : p)), PISCA_MS);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [destaque, data.reviews]);
 
   const porLer = useMemo(() => data.reviews.filter(r => !r.isVisible), [data.reviews]);
   const avg = data.reviews.length ? (data.reviews.reduce((s, r) => s + r.rating, 0) / data.reviews.length) : 0;
@@ -96,7 +116,7 @@ export default function Reviews() {
             {reviews.map(r => {
               const cust = data.customers.find(c => c.id === r.customerId);
               return (
-                <button type="button" key={r.id} className="av-linha" onClick={() => setAberta(r)}>
+                <button type="button" key={r.id} data-rev={r.id} className={`av-linha${aPiscar === r.id ? ' destaque' : ''}`} onClick={() => setAberta(r)}>
                   <Avatar name={cust?.name} />
                   <span className="av-nome">{cust?.name || 'Cliente'}</span>
                   <Stars rating={r.rating} size={15} />

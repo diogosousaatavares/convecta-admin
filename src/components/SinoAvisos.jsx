@@ -1,8 +1,9 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
-import { Bell, CalendarPlus, CalendarX, Repeat, Star, Megaphone, Clock } from 'lucide-react';
+import { Bell, CalendarPlus, CalendarX, Repeat, Star, Megaphone, Clock, X, ChevronRight } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
-import { n as nicho } from '@/lib/nicho';
+import { pedirDestaque } from '@/lib/destaque';
 
 /*
  * O sino do painel: o que aconteceu na barbearia, o mesmo que chega por push
@@ -10,28 +11,67 @@ import { n as nicho } from '@/lib/nicho';
  * mensagem da Convecta. A base de dados escreve estes avisos sozinha
  * (supabase/AVISOS_BARBEARIA.sql); aqui só se lêem.
  *
- * Em cima, se houver, as marcações por confirmar — é o que o barbeiro tem de
- * fazer já. Abrir o sino marca tudo como lido.
+ * 22/12/2026 (Diogo): «ninguém toca no sino». Com avisos por ver, o sino
+ * abana de vez em quando e mostra o número. A lista abre por cima de tudo,
+ * com o fundo esbatido, e cada aviso leva à coisa de que fala e mostra-a
+ * a piscar (ver lib/destaque.js).
  */
 
 const ICONE = { marcacao: CalendarPlus, cancelada: CalendarX, pack: Repeat, avaliacao: Star, convecta: Megaphone };
-const COR = { marcacao: '#22C55E', cancelada: '#EF4444', pack: 'var(--gold)', avaliacao: '#F59E0B', convecta: '#3B82F6' };
+const COR = { marcacao: '#22C55E', cancelada: '#EF4444', pack: 'var(--gold-tinta, var(--gold))', avaliacao: '#F59E0B', convecta: '#3B82F6' };
 
 function haQuanto(iso) {
   const s = Math.max(0, (Date.now() - new Date(iso)) / 1000);
   if (s < 60) return 'agora';
-  if (s < 3600) return `há ${Math.floor(s / 60)} min`;
-  if (s < 86400) return `há ${Math.floor(s / 3600)} h`;
-  return new Date(iso).toLocaleDateString('pt-PT', { day: 'numeric', month: 'short' });
+  if (s < 3600) return `${Math.floor(s / 60)} min`;
+  if (s < 86400) return `${Math.floor(s / 3600)} h`;
+  if (s < 172800) return 'ontem';
+  return new Date(iso).toLocaleDateString('pt-PT', { day: 'numeric', month: 'short' }).replace('.', '');
+}
+
+/* O que o aviso diz, arrumado: quem, o quê, e o que mostrar ao carregar. */
+function ler(a) {
+  const depois = (t) => { const i = (t || '').indexOf(': '); return i >= 0 ? t.slice(i + 2) : ''; };
+  const msg = a.mensagem || '';
+  if (a.tipo === 'marcacao' || a.tipo === 'cancelada') {
+    const m = /(\d{2})\/(\d{2}) às (\d{2}:\d{2})/.exec(msg);
+    let dia = null;
+    try { dia = new URLSearchParams((a.url || '').split('?')[1] || '').get('dia'); } catch { /* sem dia */ }
+    let id = null;
+    try { id = new URLSearchParams((a.url || '').split('?')[1] || '').get('m'); } catch { /* sem id */ }
+    const servico = msg.split(' · ')[0];
+    const quando = m ? `${m[1]}/${m[2]}, ${m[3]}` : '';
+    return {
+      nome: depois(a.titulo) || 'Cliente',
+      linha: [a.tipo === 'cancelada' ? 'Cancelada' : null, servico, quando].filter(Boolean).join(' · '),
+      destaque: { tipo: 'marcacao', id, dia, hora: m ? m[3] : null, cliente: depois(a.titulo) },
+    };
+  }
+  if (a.tipo === 'avaliacao') {
+    const estrelas = ((a.titulo || '').match(/★/g) || []).length;
+    const i = msg.indexOf(': «');
+    const nome = i >= 0 ? msg.slice(0, i) : msg;
+    const comentario = i >= 0 ? msg.slice(i + 2) : '';
+    return {
+      nome: nome || 'Cliente',
+      linha: `${'★'.repeat(estrelas)}${comentario ? ` ${comentario}` : ''}`,
+      estrelas,
+      destaque: { tipo: 'avaliacao', cliente: nome, estrelas },
+    };
+  }
+  if (a.tipo === 'pack') return { nome: depois(a.titulo) || 'Cliente', linha: 'Pedido de pack' };
+  return { nome: a.titulo, linha: msg };
 }
 
 export default function SinoAvisos({ businessId, porConfirmar = 0 }) {
   const navigate = useNavigate();
   const [aberto, setAberto] = useState(false);
   const [avisos, setAvisos] = useState([]);
-  const caixa = useRef(null);
+  // Os que estavam por ver quando se abriu: abrir marca tudo como lido, mas
+  // a lista continua a mostrá-los como novos enquanto está aberta.
+  const [novos, setNovos] = useState(() => new Set());
 
-  const ler = () => {
+  const carregar = () => {
     if (!businessId) return;
     supabase.from('avisos_barbearia').select('*').eq('business_id', businessId)
       .order('created_at', { ascending: false }).limit(25)
@@ -39,9 +79,9 @@ export default function SinoAvisos({ businessId, porConfirmar = 0 }) {
   };
 
   useEffect(() => {
-    ler();
-    const t = setInterval(ler, 45000);
-    const aoVoltar = () => { if (!document.hidden) ler(); };
+    carregar();
+    const t = setInterval(carregar, 45000);
+    const aoVoltar = () => { if (!document.hidden) carregar(); };
     document.addEventListener('visibilitychange', aoVoltar);
     return () => { clearInterval(t); document.removeEventListener('visibilitychange', aoVoltar); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -49,10 +89,9 @@ export default function SinoAvisos({ businessId, porConfirmar = 0 }) {
 
   useEffect(() => {
     if (!aberto) return;
-    const fora = (e) => { if (caixa.current && !caixa.current.contains(e.target)) setAberto(false); };
-    document.addEventListener('mousedown', fora);
-    document.addEventListener('touchstart', fora);
-    return () => { document.removeEventListener('mousedown', fora); document.removeEventListener('touchstart', fora); };
+    const esc = (e) => { if (e.key === 'Escape') setAberto(false); };
+    document.addEventListener('keydown', esc);
+    return () => document.removeEventListener('keydown', esc);
   }, [aberto]);
 
   const naoLidos = avisos.filter(a => !a.lido).length;
@@ -61,82 +100,93 @@ export default function SinoAvisos({ businessId, porConfirmar = 0 }) {
   function abrir() {
     const vai = !aberto;
     setAberto(vai);
+    if (vai) setNovos(new Set(avisos.filter(a => !a.lido).map(a => a.id)));
     if (vai && naoLidos) {
       supabase.from('avisos_barbearia').update({ lido: true }).eq('business_id', businessId).eq('lido', false)
-        .then(() => setTimeout(ler, 1500), () => {});
+        .then(() => setTimeout(carregar, 1500), () => {});
     }
   }
-  function ir(url) { setAberto(false); navigate(url || '/admin'); }
+
+  function ir(a, info) {
+    setAberto(false);
+    if (info?.destaque) pedirDestaque(info.destaque);
+    let url = a.url || '/admin';
+    // Avisos antigos de marcações não traziam o dia: tira-se do texto.
+    if (info?.destaque?.tipo === 'marcacao' && !/[?&]dia=/.test(url)) {
+      const m = /(\d{2})\/(\d{2}) às/.exec(a.mensagem || '');
+      if (m) {
+        const criado = new Date(a.created_at || Date.now());
+        let ano = criado.getFullYear();
+        if (Number(m[2]) < criado.getMonth() + 1 - 6) ano += 1; // dezembro → janeiro
+        const dia = `${ano}-${m[2]}-${m[1]}`;
+        info.destaque.dia = dia;
+        pedirDestaque(info.destaque);
+        url = `/admin/agenda?dia=${dia}`;
+      }
+    }
+    navigate(url);
+  }
+
+  const lista = avisos.map(a => ({ a, info: ler(a) }));
+  const recentes = lista.filter(x => novos.has(x.a.id));
+  const antes = lista.filter(x => !novos.has(x.a.id));
+
+  const Linha = ({ a, info }) => {
+    const Icone = ICONE[a.tipo] || Bell;
+    const cor = COR[a.tipo] || 'var(--gold)';
+    return (
+      <button type="button" className={`sino-linha${novos.has(a.id) ? ' nova' : ''}`} onClick={() => ir(a, info)}>
+        <span className="sino-ico" style={{ '--c': cor }}><Icone size={18} /></span>
+        <span className="sino-txt">
+          <span className="sino-nome">{info.nome}</span>
+          {info.linha && <span className={`sino-sub${a.tipo === 'avaliacao' ? ' estrelas' : ''}`}>{info.linha}</span>}
+        </span>
+        <span className="sino-hora">{haQuanto(a.created_at)}</span>
+      </button>
+    );
+  };
 
   return (
-    <div ref={caixa} style={{ position: 'relative' }}>
-      <button className="btn btn-ghost btn-icon" onClick={abrir} aria-label={total ? `${total} avisos novos` : 'Avisos'}
-        title="Avisos" style={{ position: 'relative' }}>
-        <Bell size={16} />
-        {total > 0 && (
-          <span style={{ position: 'absolute', top: 2, right: 2, minWidth: 15, height: 15, padding: '0 4px', borderRadius: 8,
-            background: 'var(--gold)', color: 'var(--on-gold)', fontSize: 13, fontWeight: 700, lineHeight: '15px', textAlign: 'center' }}>
-            {total > 9 ? '9+' : total}
-          </span>
-        )}
+    <>
+      <button type="button" className={`btn btn-ghost btn-icon sino-btn${total > 0 ? ' toca' : ''}`} onClick={abrir}
+        aria-label={total ? `${total} avisos novos` : 'Avisos'} title="Avisos">
+        <Bell size={19} className="sino-sino" />
+        {total > 0 && <span className="sino-num">{total > 9 ? '9+' : total}</span>}
       </button>
 
-      {aberto && (
-        <div className="sino-caixa" style={{ zIndex: 60,
-          background: 'var(--surface, #16130F)', border: '1px solid var(--border)', borderRadius: 14,
-          boxShadow: '0 22px 50px rgba(0,0,0,.20)', overflow: 'hidden' }}>
-          <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--border)', fontWeight: 700, fontSize: 15.5 }}>Avisos</div>
-          <div style={{ maxHeight: 'min(420px, 70dvh)', overflowY: 'auto' }}>
-            {porConfirmar > 0 && <div style={TITULO_GRUPO}>{nicho().A}</div>}
-            {porConfirmar > 0 && (
-              <button onClick={() => ir('/admin/marcacoes')} style={linha(true)}>
-                <span style={bola('#F59E0B')}><Clock size={15} /></span>
-                <span style={{ flex: 1, minWidth: 0 }}>
-                  <b style={{ fontSize: 15 }}>{porConfirmar} marcaç{porConfirmar === 1 ? 'ão' : 'ões'} por confirmar</b>
-                  <small style={{ display: 'block', color: 'var(--text-sec)', fontSize: 14 }}>Carrega para confirmar.</small>
-                </span>
-              </button>
-            )}
-            {avisos.length === 0 && porConfirmar === 0 && (
-              <div style={{ padding: '28px 16px', textAlign: 'center', color: 'var(--text-sec)', fontSize: 15 }}>
-                Ainda não há avisos. Quando entrar uma marcação, aparece aqui.
-              </div>
-            )}
-            {/* Primeiro o que e da barbearia (marcacoes, cancelamentos, packs,
-                avaliacoes); depois, a parte, o que a Convecta manda. */}
-            {[['barbearia', avisos.filter(a => a.tipo !== 'convecta')], ['convecta', avisos.filter(a => a.tipo === 'convecta')]]
-              .filter(([, l]) => l.length > 0)
-              .flatMap(([grupo, lista]) => [
-                (grupo === 'convecta' || porConfirmar === 0)
-                  ? <div key={'t-' + grupo} style={TITULO_GRUPO}>{grupo === 'barbearia' ? nicho().A : 'Convecta'}</div>
-                  : null,
-                ...lista.map(a => {
-              const Icone = ICONE[a.tipo] || Bell;
-              return (
-                <button key={a.id} onClick={() => ir(a.url)} style={linha(!a.lido)}>
-                  <span style={bola(COR[a.tipo] || 'var(--gold)')}><Icone size={15} /></span>
-                  <span style={{ flex: 1, minWidth: 0 }}>
-                    <b style={{ fontSize: 15, display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.titulo}</b>
-                    {a.mensagem && <small style={{ display: 'block', color: 'var(--text-sec)', fontSize: 14, lineHeight: 1.4 }}>{a.mensagem}</small>}
-                  </span>
-                  <small style={{ color: 'var(--text-sec)', fontSize: 13.5, flexShrink: 0 }}>{haQuanto(a.created_at)}</small>
+      {aberto && createPortal(
+        <div className="sino-palco" onClick={() => setAberto(false)}>
+          <div className="sino-painel" role="dialog" aria-label="Avisos" onClick={e => e.stopPropagation()}>
+            <div className="sino-topo">
+              <h2>Avisos</h2>
+              <button type="button" className="sino-fechar" onClick={() => setAberto(false)} aria-label="Fechar"><X size={18} /></button>
+            </div>
+
+            <div className="sino-corpo">
+              {porConfirmar > 0 && (
+                <button type="button" className="sino-confirmar" onClick={() => { setAberto(false); navigate('/admin/marcacoes'); }}>
+                  <Clock size={18} />
+                  <span>{porConfirmar} por confirmar</span>
+                  <ChevronRight size={18} />
                 </button>
-              );
-            })])}
+              )}
+
+              {avisos.length === 0 && porConfirmar === 0 && (
+                <div className="sino-vazio">
+                  <span><Bell size={22} /></span>
+                  <b>Tudo em dia</b>
+                </div>
+              )}
+
+              {recentes.length > 0 && <div className="sino-grupo">Novos</div>}
+              {recentes.map(x => <Linha key={x.a.id} {...x} />)}
+              {antes.length > 0 && recentes.length > 0 && <div className="sino-grupo">Anteriores</div>}
+              {antes.map(x => <Linha key={x.a.id} {...x} />)}
+            </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
-    </div>
+    </>
   );
 }
-
-const TITULO_GRUPO = { padding: '10px 16px 6px', fontSize: 12, fontWeight: 700, letterSpacing: '.08em', textTransform: 'uppercase', color: 'var(--text-ter, var(--text-sec))' };
-const linha = (novo) => ({
-  width: '100%', display: 'flex', gap: 12, alignItems: 'flex-start', padding: '12px 16px', textAlign: 'left',
-  border: 'none', borderBottom: '1px solid var(--border)', cursor: 'pointer', fontFamily: 'inherit', color: 'var(--text)',
-  background: novo ? 'rgba(201,162,39,0.07)' : 'transparent',
-});
-const bola = (c) => ({
-  width: 30, height: 30, borderRadius: '50%', display: 'grid', placeItems: 'center', flexShrink: 0,
-  background: `${c}22`, color: c,
-});
