@@ -621,6 +621,13 @@ export default function Agenda() {
           onDefinicoes={() => setDefsAbertas(true)}
           foraDoHorario={foraDoHorario}
           setForaDoHorario={setForaDoHorario}
+          onBloquearAgora={(pid) => {
+            const pro = so || pid || prosVisiveis[0]?.id;
+            const agora = new Date(); const m = agora.getHours() * 60 + agora.getMinutes();
+            const prox = date === todayStr() ? Math.ceil((m + 1) / 30) * 30 : 9 * 60;
+            const hora = `${String(Math.floor(prox / 60) % 24).padStart(2, '0')}:${String(prox % 60).padStart(2, '0')}`;
+            setBloqMotivo(''); setBloqDur('30'); setEscolha({ professionalId: pro, startTime: hora, dia: date }); setABloquear(true);
+          }}
           onArrastar={(a, hora) => { setReagendar(a); setNovaHora({ dia: a.date, hora, motivo: '' }); }}
           vistaMes={<AgendaMes date={date} appts={apptsDoMes} customers={data.customers} professionals={prosVisiveis} filtroPro={so || ''} onDia={(ds) => { setDate(ds); setMode('grid'); }} />}
         >
@@ -974,6 +981,7 @@ export default function Agenda() {
               </div>
             ) : (
               <>
+                <div className="field"><label className="label">A partir de</label><input className="input" type="time" step="300" value={escolha.startTime} onChange={e => setEscolha(x => ({ ...x, startTime: e.target.value }))} /></div>
                 <div className="field"><label className="label">Motivo</label><input className="input" placeholder="Almoço, fornecedor…" value={bloqMotivo} onChange={e => setBloqMotivo(e.target.value)} /></div>
                 <div className="field"><label className="label">Duração</label>
                   <select className="select" value={bloqDur} onChange={e => setBloqDur(e.target.value)}>
@@ -1177,10 +1185,10 @@ export default function Agenda() {
             <div className="ag-detail-row"><span className="l">Data</span><span className="v">{cancelTarget.startTime} · {formatDate(cancelTarget.date)}</span></div>
           </>
         )}
-        message={cancelTarget && (cancelTarget.blocked || cancelTarget.status === 'blocked') ? 'O bloqueio será removido da agenda.' : 'O cliente fica sem marcação nenhuma. Se o problema for só a hora, re-agenda em vez de cancelar.'}
+        message={cancelTarget && (cancelTarget.blocked || cancelTarget.status === 'blocked') ? 'O bloqueio sai da agenda.' : 'O cliente fica sem marcação. Se for só a hora, muda a hora: ele é avisado e mantém a vaga.'}
         extra={cancelTarget && !cancelTarget.blocked && cancelTarget.status !== 'blocked' && (
-          <Button size="sm" variant="secondary" onClick={() => pedirReagendar(cancelTarget)}>
-            Re-agendar em vez de cancelar
+          <Button variant="secondary" onClick={() => pedirReagendar(cancelTarget)}>
+            <CalendarClock size={17} /> Mudar a hora em vez disso
           </Button>
         )}
       />

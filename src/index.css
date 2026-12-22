@@ -3546,3 +3546,36 @@ html:not(.theme-light) .saudacao-logo { background: linear-gradient(180deg, rgba
 @media (prefers-reduced-motion: reduce) {
   .saudacao, .saudacao-logo, .saudacao-titulo, .saudacao-nome, .saudacao-linha::after { animation-duration: 1ms !important; animation-delay: 0ms !important; }
 }
+
+/* ── Confirmar (cancelar, apagar…), 22/12/2026: premium e arrumado ── */
+.cd-resumo { display: grid; gap: 0 !important; padding: 4px 16px; margin-bottom: 14px; border-radius: 16px; background: var(--elevated); border: 1px solid var(--border); }
+.cd-resumo .ag-detail-row { min-height: 48px; font-size: 14.5px; border-bottom: 1px solid var(--border); }
+.cd-resumo .ag-detail-row:last-child { border-bottom: 0; }
+.cd-resumo .ag-detail-row .l { font-size: 13px; color: var(--text-ter); font-weight: 500; }
+.cd-resumo .ag-detail-row .v { font-weight: 600; }
+.cd-msg { margin: 0; font-size: 14px; line-height: 1.5; color: var(--text-sec); }
+.cd-msg.perigo::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #EF4444; margin: 0 8px 1px 0; vertical-align: middle; }
+.modal-foot:has(.cd-botoes) { display: block !important; }
+.cd-botoes { display: flex !important; flex-direction: column; gap: 10px; width: 100%; }
+.cd-botoes .btn { width: 100% !important; min-height: 52px; border-radius: 14px; font-size: 15.5px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: none !important; }
+.cd-voltar { background: none; border: 0; font: inherit; font-size: 15px; font-weight: 600; color: var(--text-sec); padding: 10px; cursor: pointer; }
+
+/* ── O «+» da agenda abre uma lista de ações (22/12/2026, à Fresha) ── */
+.ag-acoes-fundo { position: fixed; inset: -40px; z-index: 9400; padding: 40px; background: rgba(10,10,14,.42); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); animation: saudacao-entra 200ms ease both; }
+.ag-acoes-lista { position: fixed; left: 16px; right: 16px; bottom: calc(166px + env(safe-area-inset-bottom, 0px)); z-index: 9401; display: grid; gap: 10px; max-width: 520px; margin: 0 auto; }
+.ag-acao-item {
+  display: flex; align-items: center; gap: 14px; width: 100%; min-height: 60px; padding: 0 16px; border-radius: 18px; text-align: left; cursor: pointer;
+  font: inherit; font-size: 16px; font-weight: 600; color: var(--text); text-decoration: none;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 88%, transparent), color-mix(in srgb, var(--surface) 74%, transparent));
+  -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6);
+  border: 1px solid rgba(255,255,255,.55); box-shadow: 0 10px 26px rgba(0,0,0,.14), inset 0 1px 0 rgba(255,255,255,.7);
+  animation: ag-acao-sobe 320ms cubic-bezier(.2,.8,.2,1) both;
+}
+html:not(.theme-light) .ag-acao-item { border-color: rgba(255,255,255,.10); box-shadow: 0 10px 26px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.08); }
+.ag-acao-item:active { transform: scale(.98); }
+.ag-acao-ico { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; flex-shrink: 0; color: #111;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 78%, #fff), var(--gold)); box-shadow: inset 0 1px 0 rgba(255,255,255,.6); }
+.ag-acao-item small { display: block; font-size: 12.5px; font-weight: 500; color: var(--text-sec); margin-top: 1px; }
+.ag-acoes-fechar { position: fixed; right: 16px; bottom: calc(98px + env(safe-area-inset-bottom, 0px)); z-index: 9402; }
+@keyframes ag-acao-sobe { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ag-acao-item { animation: none; } }

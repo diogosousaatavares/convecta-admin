@@ -3,12 +3,12 @@ import IndicadoresCliente from '@/components/admin/IndicadoresCliente';
 import React, { useRef, useEffect, useMemo, useState } from 'react';
 import {
   ChevronLeft, ChevronRight, ChevronDown, Users, Info,
-  CheckCircle2, CalendarCheck, Clock3, Lock, Check, Settings, X, CalendarDays, Calendar, List, Hourglass, Plus } from 'lucide-react';
+  CheckCircle2, CalendarCheck, Clock3, Lock, Check, Settings, X, CalendarDays, Calendar, List, Hourglass, Plus, CalendarPlus, Receipt, UserPlus } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { useStore } from '@/hooks/useStore';
 import { Modal } from '@/components/ui';
 import { todayStr } from '@/lib/format';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { n as nicho } from '@/lib/nicho';
 import Toggle from '@/components/admin/Toggle';
 import { useToast } from '@/components/ui/ToastContext';
@@ -130,6 +130,7 @@ export default function AgendaTelemovel({
   foraDoHorario = false,
   setForaDoHorario,
   onArrastar,
+  onBloquearAgora,
 }) {
   const data = useStore();
   const [proId, setProId] = useState(() => proInicial || professionals[0]?.id || '');
@@ -201,6 +202,9 @@ export default function AgendaTelemovel({
      a marcação levanta (vibra) e segue o dedo, a saltar de vaga em vaga.
      Ao largar noutra hora abre o «Re-agendar» já com a hora nova — o
      cliente é avisado como sempre. Mexer logo o dedo é rolar a agenda. */
+  const [acoesAbertas, setAcoesAbertas] = useState(false);
+  const navegarPara = useNavigate();
+  const navegar = to => navegarPara(to);
   const [mover, setMover] = useState(null);            // { id, dy }
   const mov = useRef(null);
   const coluna = useRef(null);
@@ -260,12 +264,32 @@ export default function AgendaTelemovel({
   };
   return (
     <div className="agm" data-tour="agenda">
+      {acoesAbertas && createPortal(
+        <>
+          <div className="ag-acoes-fundo" onClick={() => setAcoesAbertas(false)} />
+          <div className="ag-acoes-lista" role="menu" aria-label="Criar">
+            {[
+              { k: 'marcar', Ic: CalendarPlus, t: 'Nova marcação', d: 'Cliente, serviço e hora', go: () => onNovaMarcacao() },
+              onBloquearAgora && { k: 'bloq', Ic: Lock, t: 'Bloquear horário', d: 'Almoço, folga, fornecedor', go: () => onBloquearAgora(proId) },
+              { k: 'venda', Ic: Receipt, t: 'Venda / cobrar', d: 'Produtos e pagamentos na caixa', go: () => navegar('/admin/financeiro/caixa') },
+              { k: 'cliente', Ic: UserPlus, t: 'Novo cliente', d: 'Juntar à lista de clientes', go: () => navegar('/admin/clientes?novo=1') },
+            ].filter(Boolean).map((x, i) => (
+              <button key={x.k} type="button" role="menuitem" className="ag-acao-item" style={{ animationDelay: `${i * 45}ms` }}
+                onClick={() => { setAcoesAbertas(false); x.go(); }}>
+                <span className="ag-acao-ico"><x.Ic size={18} /></span>
+                <span>{x.t}<small>{x.d}</small></span>
+              </button>
+            ))}
+          </div>
+          <button type="button" className="ag-acoes-fechar vidro-amarelo" aria-label="Fechar" onClick={() => setAcoesAbertas(false)}
+            style={{ width: 52, height: 52, borderRadius: 26, display: 'grid', placeItems: 'center', cursor: 'pointer' }}><X size={22} /></button>
+        </>, document.body)}
       {onNovaMarcacao && mode === 'grid' && (
-        <button type="button" aria-label="Nova marcação" onClick={onNovaMarcacao}
-          style={{ position: 'fixed', right: 16, bottom: 'calc(98px + env(safe-area-inset-bottom, 0px))', zIndex: 95,
+        <button type="button" aria-label={acoesAbertas ? 'Fechar' : 'Criar'} aria-expanded={acoesAbertas} onClick={() => setAcoesAbertas(v => !v)}
+          style={{ position: 'fixed', right: 16, bottom: 'calc(98px + env(safe-area-inset-bottom, 0px))', zIndex: acoesAbertas ? 9402 : 95,
             width: 52, height: 52, borderRadius: 26, display: 'grid', placeItems: 'center', cursor: 'pointer' }}
           className="vidro-amarelo">
-          <Plus size={24} />
+          <Plus size={24} style={{ transition: 'transform 220ms ease', transform: acoesAbertas ? 'rotate(45deg)' : 'none' }} />
         </button>
       )}
       {/* ---- Titulo, mes e navegacao de dias ---- */}

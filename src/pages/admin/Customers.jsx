@@ -6,6 +6,7 @@ import { Card, Avatar, EmptyState, Button, Modal } from '@/components/ui';
 import CustomerProfileModal from '@/components/admin/CustomerProfileModal';
 import { emailTorto, telefoneTorto } from '@/lib/validar';
 import dataService from '@/lib/dataService';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useToast } from '@/components/ui/ToastContext';
 
 const empty = { name: '', email: '', phone: '', birthDate: '' };
@@ -24,6 +25,11 @@ export default function Customers() {
 
   const [aApagar, setAApagar] = useState(null);
   const openNew = () => { setForm(empty); setEditing('new'); };
+  // 22/12/2026: «Novo cliente» no «+» da agenda chega aqui com ?novo=1.
+  const localNovo = useLocation(); const irNovo = useNavigate();
+  useEffect(() => {
+    if (new URLSearchParams(localNovo.search).get('novo') === '1') { openNew(); irNovo('/admin/clientes', { replace: true }); }
+  }, [localNovo.search]); // eslint-disable-line react-hooks/exhaustive-deps
   const openEdit = (c) => { setForm({ name: c.name, email: c.email || '', phone: c.phone || '', birthDate: c.birthDate || '' }); setEditing(c.id); };
   const close = () => setEditing(null);
 

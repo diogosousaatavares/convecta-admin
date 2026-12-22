@@ -1008,7 +1008,7 @@ function PainelReal({ children, persistente = false }) {
         {/* A página entra a deslizar (18/10/2026): para a frente vem da
             direita, ao voltar vem da esquerda — como numa app. A barra de
             cima não se mexe; só o conteúdo. */}
-        <Saudacao data={data} user={user} />
+        {/* A saudação (Bom dia…) saiu a 22/12/2026, a pedido do Diogo. */}
         <DentroDoPainel.Provider value={true}>
           <Suspense fallback={<div style={{ minHeight: '50vh', display: 'grid', placeItems: 'center' }}><div className="spinner" /></div>}>
             <div key={location.pathname} className={`pagina-desliza${tipoDeNavegacao === 'POP' ? ' volta' : ''}`}>
