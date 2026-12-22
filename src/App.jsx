@@ -6,6 +6,7 @@ import { BrowserRouter as Router, Route, Routes, Navigate, useLocation } from 'r
 import { AuthProvider } from '@/lib/AuthContext';
 import { ToastProvider } from '@/components/ui/ToastContext';
 import ScrollToTop from '@/components/ScrollToTop';
+import { PainelPersistente } from '@/components/AdminLayout';
 import PageNotFound from '@/lib/PageNotFound';
 import LoginPage from '@/pages/LoginPage';
 import ReporSenha from '@/pages/ReporSenha';
@@ -138,7 +139,10 @@ function AdminRoute({ children }) {
   if (store?.business?._settings?.demo?.ativo === true && ESCONDIDOS_EM_DEMO.includes(location.pathname)) {
     return <Navigate to="/admin" replace />;
   }
-  return <Suspense fallback={<Spinner />}>{children}</Suspense>;
+  /* 22/12/2026: um só painel para todas as páginas (ver PainelPersistente). O
+     arranque é um ecrã sozinho, sem painel. */
+  if (location.pathname === '/admin/arranque') return <Suspense fallback={<Spinner />}>{children}</Suspense>;
+  return <PainelPersistente>{children}</PainelPersistente>;
 }
 
 function AppRoutes() {
@@ -167,8 +171,11 @@ function AppRoutes() {
      * Comeca visivel: em opacity 0, se a animacao nao corresse a pagina
      * ficava em branco ate se recarregar.
      */
+    /* 22/12/2026: no painel a key já não é o caminho — remontava a app inteira
+       a cada página (o «refresh» que o Diogo via). O painel fica montado e só
+       o meio desliza (.pagina-desliza no AdminLayout). */
     <div
-      key={location.pathname}
+      key={isAdminPage ? 'painel' : location.pathname}
       className={isAdminPage ? 'pagina-entra' : 'pagina-entra pagina-entra-curta'}
     >
       <Routes location={location}>

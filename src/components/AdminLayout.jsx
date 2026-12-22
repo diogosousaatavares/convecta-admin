@@ -1,5 +1,5 @@
 import VideoBoasVindas from '@/components/VideoBoasVindas';
-import React, { useState, useMemo, useEffect, useRef } from 'react';
+import React, { useState, useMemo, useEffect, useRef, useContext, createContext, Suspense } from 'react';
 import { Link, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import PageInfo from '@/components/admin/PageInfo';
 import { createPortal } from 'react-dom';
@@ -443,7 +443,25 @@ function LinkDaApp({ slug }) {
   );
 }
 
+/*
+ * O PAINEL FICA MONTADO (22/12/2026, pedido do Diogo: «sempre que troca dá
+ * refresh»). Cada página embrulha-se no seu <AdminLayout>, e trocar de página
+ * desmontava o painel inteiro (barra de cima, menu, avisos) e montava outro —
+ * parecia um refresh. Agora o AdminRoute (App.jsx) monta UM painel que fica, e
+ * o <AdminLayout> de cada página, ao ver que já está dentro de um, só devolve
+ * o conteúdo. Só muda o meio, com o deslize.
+ */
+const DentroDoPainel = createContext(false);
+export function PainelPersistente({ children }) {
+  return <PainelReal persistente>{children}</PainelReal>;
+}
 export default function AdminLayout({ children }) {
+  const dentro = useContext(DentroDoPainel);
+  if (dentro) return <>{children}</>;
+  return <PainelReal>{children}</PainelReal>;
+}
+
+function PainelReal({ children, persistente = false }) {
   useRepoeEcraAposTeclado();
   const data = useStore();
   const location = useLocation();
@@ -490,6 +508,8 @@ export default function AdminLayout({ children }) {
     ? [gruposBase[0], { type: 'item', to: '/admin/grupo', label: 'Todas as casas', icon: Building2, d: 'Números e equipa de cada casa.' }, ...gruposBase.slice(1)]
     : gruposBase;
   const [open, setOpen] = useState(false);
+  // Agora o painel fica montado entre páginas: a gaveta fecha-se ao mudar.
+  useEffect(() => { setOpen(false); setSearchOpen(false); }, [location.pathname]); // eslint-disable-line react-hooks/exhaustive-deps
   const [collapsed, setCollapsed] = useState(false);
   /*
    * O hamburguer so existe no computador, onde serve para encolher a barra
@@ -941,9 +961,13 @@ export default function AdminLayout({ children }) {
         {/* A página entra a deslizar (18/10/2026): para a frente vem da
             direita, ao voltar vem da esquerda — como numa app. A barra de
             cima não se mexe; só o conteúdo. */}
-        <div key={location.pathname} className={`pagina-desliza${tipoDeNavegacao === 'POP' ? ' volta' : ''}`}>
-          {children}
-        </div>
+        <DentroDoPainel.Provider value={true}>
+          <Suspense fallback={<div style={{ minHeight: '50vh', display: 'grid', placeItems: 'center' }}><div className="spinner" /></div>}>
+            <div key={location.pathname} className={`pagina-desliza${tipoDeNavegacao === 'POP' ? ' volta' : ''}`}>
+              {children}
+            </div>
+          </Suspense>
+        </DentroDoPainel.Provider>
       </main>
     </div>
   );
