@@ -454,6 +454,51 @@ function LinkDaApp({ slug }) {
  * o conteúdo. Só muda o meio, com o deslize.
  */
 const DentroDoPainel = createContext(false);
+
+/*
+ * A SAUDAÇÃO (22/12/2026, Diogo). Ao abrir o painel: «Bom dia / Boa tarde /
+ * Boa noite» pela hora do telemóvel, e o nome de quem entra (o profissional,
+ * ou o nome da conta, ou a casa). Uma vez por abertura da app; um toque fecha.
+ */
+function saudacaoAgora(d = new Date()) {
+  const h = d.getHours();
+  if (h >= 6 && h < 12) return 'Bom dia';
+  if (h >= 12 && h < 20) return 'Boa tarde';
+  return 'Boa noite';
+}
+function Saudacao({ data, user }) {
+  const [fase, setFase] = useState(() => {
+    try { return sessionStorage.getItem('convecta_saudacao') ? 'fim' : 'espera'; } catch { return 'fim'; }
+  });
+  const pronto = !!data.business?.id;
+  useEffect(() => {
+    if (fase !== 'espera' || !pronto) return undefined;
+    try { sessionStorage.setItem('convecta_saudacao', '1'); } catch { /* sem memória */ }
+    setFase('dentro');
+    const t1 = setTimeout(() => setFase('sair'), 1700);
+    const t2 = setTimeout(() => setFase('fim'), 2200);
+    return () => { clearTimeout(t1); clearTimeout(t2); };
+  }, [fase, pronto]);
+  if (fase === 'fim' || fase === 'espera') return null;
+  const pro = data.isProfissional ? (data.professionals || []).find(p => p.id === data.meuProfissionalId) : null;
+  const daConta = user?.name && !String(user.name).includes('@') ? user.name : '';
+  const nome = String(pro?.name || daConta || data.business?.name || '').trim().split(/\s+/)[0] || '';
+  const casa = data.business?.name || '';
+  const logo = data.business?.logoUrl;
+  return createPortal(
+    <div className={`saudacao${fase === 'sair' ? ' sai' : ''}`} onClick={() => setFase('fim')} role="status" aria-live="polite">
+      <div className="saudacao-centro">
+        {logo
+          ? <img className="saudacao-logo" src={logo} alt="" />
+          : <div className="saudacao-logo saudacao-inicial">{(casa || nome || 'C').charAt(0).toUpperCase()}</div>}
+        <h1 className="saudacao-titulo">{saudacaoAgora()}</h1>
+        {nome && <div className="saudacao-nome">{nome}</div>}
+        <span className="saudacao-linha" aria-hidden="true" />
+      </div>
+    </div>,
+    document.body,
+  );
+}
 export function PainelPersistente({ children }) {
   return <PainelReal persistente>{children}</PainelReal>;
 }
@@ -963,6 +1008,7 @@ function PainelReal({ children, persistente = false }) {
         {/* A página entra a deslizar (18/10/2026): para a frente vem da
             direita, ao voltar vem da esquerda — como numa app. A barra de
             cima não se mexe; só o conteúdo. */}
+        <Saudacao data={data} user={user} />
         <DentroDoPainel.Provider value={true}>
           <Suspense fallback={<div style={{ minHeight: '50vh', display: 'grid', placeItems: 'center' }}><div className="spinner" /></div>}>
             <div key={location.pathname} className={`pagina-desliza${tipoDeNavegacao === 'POP' ? ' volta' : ''}`}>
