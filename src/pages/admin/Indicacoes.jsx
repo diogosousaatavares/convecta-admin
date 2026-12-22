@@ -318,6 +318,12 @@ const CSS = `
 .ind-traco.on { background: var(--success); }
 .ind-amigo-prox { font-size: 13px; color: var(--text-sec); line-height: 1.4; }
 @media (prefers-reduced-motion: reduce) { .ind-top-brilho { animation: none; } }
+@media (min-width: 1024px) {
+  .ind { max-width: 1100px; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; }
+  .ind-top { grid-row: span 3; padding: 40px 28px 22px; }
+  .ind-top h2 b { font-size: 84px; }
+  .ind > .ind-bloco:not(.ind-cartao) { grid-column: 1 / -1; }
+}
 
 /* Regras (modal) */
 .ind-regras { display: grid; gap: 18px; }

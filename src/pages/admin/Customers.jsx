@@ -194,4 +194,11 @@ const CSS = `
 .cli-linha:active { background: rgba(var(--gold-rgb), .10); }
 .cli-nome { flex: 1; min-width: 0; font-size: 16px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cli-tel { font-size: 14px; color: var(--text-sec); flex-shrink: 0; font-variant-numeric: tabular-nums; }
+/* No computador (22/12/2026): as letras em colunas, a usar a largura toda. */
+@media (min-width: 1024px) {
+  .cli-topo { max-width: 720px; }
+  .cli-lista { display: block; max-width: none; columns: 2 380px; column-gap: 20px; }
+  .cli-lista > * { break-inside: avoid; margin-bottom: 16px; }
+}
+@media (min-width: 1500px) { .cli-lista { columns: 3 360px; } }
 `;

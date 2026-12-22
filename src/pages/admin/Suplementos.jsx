@@ -65,6 +65,7 @@ export default function Suplementos() {
 const CSS = `
 /* 22/12/2026 (Diogo): limpo — uma lista, ícones neutros, uma linha cada. */
 .sup { max-width: 640px; }
+@media (min-width: 1024px) { .sup { max-width: 860px; } .sup-item { min-height: 80px; padding: 14px 20px; } }
 .sup-topo { margin: 0 0 14px; color: var(--text-sec); font-size: 14.5px; }
 .sup-lista { display: grid; border-radius: 18px; border: 1px solid var(--border); background: var(--surface); overflow: hidden; }
 .sup-item { display: flex; align-items: center; gap: 14px; min-height: 72px; padding: 12px 14px; text-decoration: none; color: var(--text); }

@@ -238,4 +238,18 @@ const CSS_RP = `
 .rp-contab[open] summary::after { transform: rotate(90deg); }
 .rp-contab[open] { padding-bottom: 14px; }
 .rp-contab .card-pad { padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; }
+/* No computador (22/12/2026): o ecrã todo — receita ao lado dos números,
+   os dois rankings lado a lado. */
+@media (min-width: 1024px) {
+  .rp { max-width: 1240px; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+  .rp-topo, .rp-contab { grid-column: 1 / -1; }
+  .rp-topo { max-width: 620px; }
+  .rp-heroi { grid-column: 1; padding: 26px 28px 0; }
+  .rp-valor { font-size: 52px; }
+  .rp-curva { margin: 12px -28px 0; }
+  .rp-numeros { grid-column: 2; grid-template-columns: 1fr; height: 100%; }
+  .rp-numeros > div { padding: 18px 20px; align-content: center; }
+  .rp-numeros b { font-size: 28px; }
+  .rp-cartao { padding: 20px 22px; }
+}
 `;
