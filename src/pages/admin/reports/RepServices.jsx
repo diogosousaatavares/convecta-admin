@@ -1,46 +1,39 @@
-import React, { useMemo, useState } from 'react';
-import { Scissors } from 'lucide-react';
-import AdminPage from '@/components/admin/AdminPage';
-import PageInfo from '@/components/admin/PageInfo';
-import { Card, EmptyState } from '@/components/ui';
+import React, { useMemo } from 'react';
 import { useStore } from '@/hooks/useStore';
 import { paidAppointments, netOfPayment } from '@/lib/domain/finance';
-import { formatPrice, todayStr, addDays } from '@/lib/format';
+import { formatPrice } from '@/lib/format';
+import { round2 } from '@/lib/domain/money';
+import { RelPagina, usePeriodo, Heroi, Numeros, Cartao, Ranking } from '@/components/admin/relatorio/Relatorio';
 
+// Só marcações pagas, com o que foi mesmo cobrado (sem gorjeta).
 export default function RepServices() {
   const data = useStore();
-  const [from, setFrom] = useState(addDays(todayStr(), -29));
-  const [to, setTo] = useState(todayStr());
-  const inRange = (d) => d >= from && d <= to;
-
+  const periodo = usePeriodo();
+  const { from, to } = periodo;
   const rows = useMemo(() => {
-    // Só marcações pagas, com o que foi mesmo cobrado (sem gorjeta) — as
-    // mesmas contas do painel. Antes somava marcações futuras ao preço de
-    // tabela e gorjetas dentro da receita.
     const pagas = paidAppointments(data, { from, to });
     return data.services.map(s => {
       const pa = pagas.filter(a => a.serviceId === s.id);
-      const revenue = pa.reduce((sum, a) => sum + netOfPayment(a), 0);
-      return { s, count: pa.length, revenue };
-    }).sort((a, b) => b.count - a.count);
+      return { s, count: pa.length, revenue: round2(pa.reduce((sum, a) => sum + netOfPayment(a), 0)) };
+    }).filter(r => r.count > 0);
   }, [data, from, to]);
-
+  const total = round2(rows.reduce((t, r) => t + r.revenue, 0));
+  const vendidos = rows.reduce((t, r) => t + r.count, 0);
+  const top = [...rows].sort((a, b) => b.count - a.count)[0];
   return (
-    <AdminPage title="Relatório de Serviços" subtitle="Mais e menos vendidos, faturação por serviço.">
-      <div className="flex gap-8 mb-24" style={{ flexWrap: 'wrap', alignItems: 'center' }}>
-        <input type="date" className="input" style={{ width: 'auto' }} value={from} onChange={e => setFrom(e.target.value)} />
-        <input type="date" className="input" style={{ width: 'auto' }} value={to} onChange={e => setTo(e.target.value)} />
-      </div>
-      {rows.length === 0 ? <Card className="card-pad"><EmptyState icon={() => <Scissors />} title="Sem serviços" /></Card> : (
-        <Card className="card-pad">
-          <table className="table">
-            <thead><tr><th>Serviço</th><th>Categoria</th><th>Marcações</th><th>Faturação</th><th>Preço</th></tr></thead>
-            <tbody>{rows.map(r => (
-              <tr key={r.s.id}><td className="fw-600">{r.s.name}</td><td className="text-sec">{r.s.category}</td><td>{r.count}</td><td className="fw-600">{formatPrice(r.revenue)}</td><td>{formatPrice(r.s.price)}</td></tr>
-            ))}</tbody>
-          </table>
-        </Card>
-      )}
-    </AdminPage>
+    <RelPagina titulo="Serviços" periodo={periodo}>
+      <Heroi rotulo="Faturação em serviços" valor={formatPrice(total)} sub={`${vendidos} serviços feitos e pagos`} />
+      <Numeros itens={[
+        { l: 'Mais pedido', v: top ? top.s.name : '—' },
+        { l: 'Serviços diferentes', v: rows.length },
+        { l: 'Média por serviço', v: formatPrice(vendidos ? total / vendidos : 0) },
+      ]} />
+      <Cartao titulo="O que mais rendeu">
+        <Ranking lista={[...rows].sort((a, b) => b.revenue - a.revenue).map(r => ({ id: r.s.id, nome: r.s.name, sub: `${r.count}× · ${formatPrice(r.s.price)} cada`, valor: r.revenue, texto: formatPrice(r.revenue) }))} />
+      </Cartao>
+      <Cartao titulo="O que mais se faz">
+        <Ranking lista={[...rows].sort((a, b) => b.count - a.count).map(r => ({ id: r.s.id, nome: r.s.name, valor: r.count, texto: `${r.count}×` }))} />
+      </Cartao>
+    </RelPagina>
   );
 }

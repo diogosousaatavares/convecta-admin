@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useContext, useEffect, useRef } from 'react';
+import { DentroDoPainel } from '@/components/AdminLayout';
 import { NavLink, useLocation } from 'react-router-dom';
 import { moduloIndisponivel } from '@/lib/modulos';
 
@@ -73,9 +74,30 @@ const FAMILIAS = [
 
 const semBarra = (c) => (c.length > 1 && c.endsWith('/') ? c.slice(0, -1) : c);
 
-export default function SeparadoresDaFamilia() {
+/*
+ * 22/12/2026 (Diogo: «transição estranha»): os separadores vivem no painel,
+ * FORA da página que muda — não piscam nem saltam ao trocar de aba; só o
+ * conteúdo por baixo faz a transição. Dentro das páginas, este componente
+ * já não desenha nada (o painel trata disso).
+ */
+export default function SeparadoresDaFamilia({ doPainel = false }) {
+  const dentro = useContext(DentroDoPainel);
+  if (!doPainel && dentro) return null;
+  return <Separadores />;
+}
+
+function Separadores() {
   const { pathname } = useLocation();
   const caminho = semBarra(pathname);
+  const caixa = useRef(null);
+  useEffect(() => {
+    // A aba acesa fica sempre à vista, com um deslize suave.
+    const el = caixa.current?.querySelector('.fam-tab.active');
+    if (el && caixa.current) {
+      const c = caixa.current; const alvo = el.offsetLeft - (c.clientWidth - el.offsetWidth) / 2;
+      try { c.scrollTo({ left: Math.max(0, alvo), behavior: 'smooth' }); } catch { c.scrollLeft = alvo; }
+    }
+  }, [caminho]);
 
   const familia = FAMILIAS.find(f => caminho === f.prefixo || caminho.startsWith(f.prefixo + '/'));
   if (!familia) return null;
@@ -93,7 +115,7 @@ export default function SeparadoresDaFamilia() {
     caminho === aba.to || (aba.tambem || []).includes(caminho);
 
   return (
-    <div className="fam-tabs" role="tablist" aria-label="Secções desta área">
+    <div className="fam-tabs" role="tablist" aria-label="Secções desta área" ref={caixa}>
       {abas.map(aba => (
         <NavLink
           key={aba.to}

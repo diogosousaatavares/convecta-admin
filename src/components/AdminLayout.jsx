@@ -2,6 +2,7 @@ import VideoBoasVindas from '@/components/VideoBoasVindas';
 import React, { useState, useMemo, useEffect, useRef, useContext, createContext, Suspense } from 'react';
 import { Link, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import PageInfo from '@/components/admin/PageInfo';
+import SeparadoresDaFamilia from '@/components/admin/SeparadoresDaFamilia';
 import { createPortal } from 'react-dom';
 import MbIcon from '@/components/MbIcon';
 /* Os icones dos oito grupos antigos sairam com eles: com cinco entradas, os
@@ -453,7 +454,7 @@ function LinkDaApp({ slug }) {
  * o <AdminLayout> de cada página, ao ver que já está dentro de um, só devolve
  * o conteúdo. Só muda o meio, com o deslize.
  */
-const DentroDoPainel = createContext(false);
+export const DentroDoPainel = createContext(false);
 
 /*
  * A SAUDAÇÃO (22/12/2026, Diogo). Ao abrir o painel: «Bom dia / Boa tarde /
@@ -1009,6 +1010,7 @@ function PainelReal({ children, persistente = false }) {
             direita, ao voltar vem da esquerda — como numa app. A barra de
             cima não se mexe; só o conteúdo. */}
         {/* A saudação (Bom dia…) saiu a 22/12/2026, a pedido do Diogo. */}
+        <SeparadoresDaFamilia doPainel />
         <DentroDoPainel.Provider value={true}>
           <Suspense fallback={<div style={{ minHeight: '50vh', display: 'grid', placeItems: 'center' }}><div className="spinner" /></div>}>
             <div key={location.pathname} className={`pagina-desliza${tipoDeNavegacao === 'POP' ? ' volta' : ''}`}>

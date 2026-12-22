@@ -3639,3 +3639,11 @@ html:not(.theme-light) .aviso-curto-btn { background: var(--gold); color: #111; 
 .gr-previa img, .grc-selo img { border: 1px solid var(--border); box-sizing: border-box; }
 
 @media (max-width: 767px) { .rp-titulo { display: none !important; } }
+
+/* ── Transição entre páginas (22/12/2026): suave e igual em todo o lado ──
+   Um aparecer leve, a subir 6px, sem deslizar de lado (de lado parecia
+   «estranho» a trocar de abas). */
+.pagina-desliza, .pagina-desliza.volta { animation: pagina-suave 260ms cubic-bezier(.2, .8, .2, 1) backwards !important; }
+@keyframes pagina-suave { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .pagina-desliza, .pagina-desliza.volta { animation: none !important; } }
+.fam-tabs { scroll-behavior: smooth; }

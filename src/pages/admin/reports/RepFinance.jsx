@@ -1,9 +1,7 @@
-import React, { useMemo, useState } from 'react';
-import { Wallet, TrendingDown, TrendingUp, Receipt } from 'lucide-react';
-import AdminPage from '@/components/admin/AdminPage';
-import { Card, EmptyState, Badge } from '@/components/ui';
+import React, { useMemo } from 'react';
 import { useStore } from '@/hooks/useStore';
-import { formatPrice, todayStr, addDays } from '@/lib/format';
+import { formatPrice } from '@/lib/format';
+import { RelPagina, usePeriodo, Heroi, Numeros, Cartao, Linhas } from '@/components/admin/relatorio/Relatorio';
 import { paidAppointments, vendasDeProdutos, vendasDePacks, getTotalRevenue, getTips, getExpensesTotal, netOfPayment, entradasAvulsas, saidasDoPeriodo } from '@/lib/domain/finance';
 import { round2 } from '@/lib/domain/money';
 import { n as nicho } from '@/lib/nicho';
@@ -13,8 +11,8 @@ import { n as nicho } from '@/lib/nicho';
 // fontes; antes o total incluía produtos e packs e a tabela só os serviços.
 export default function RepFinance() {
   const data = useStore();
-  const [from, setFrom] = useState(addDays(todayStr(), -29));
-  const [to, setTo] = useState(todayStr());
+  const periodo = usePeriodo();
+  const { from, to } = periodo;
   const range = { from, to };
 
   const linhas = useMemo(() => {
@@ -42,31 +40,20 @@ export default function RepFinance() {
   const movesOut = round2(saidasDoPeriodo(data, range).filter(x => x.origem === 'caixa').reduce((s, x) => s + x.valor, 0));
   const result = round2(revenue + movesIn - expenses - movesOut);
 
+  const fmtData = d => { try { return new Date(`${d}T12:00:00`).toLocaleDateString('pt-PT', { day: 'numeric', month: 'short' }).replace('.', ''); } catch { return d; } };
   return (
-    <AdminPage title="Relatório Financeiro" subtitle="Receita, despesas e resultado.">
-      <div className="flex gap-8 mb-24" style={{ flexWrap: 'wrap', alignItems: 'center' }}>
-        <input type="date" className="input" style={{ width: 'auto' }} value={from} onChange={e => setFrom(e.target.value)} />
-        <input type="date" className="input" style={{ width: 'auto' }} value={to} onChange={e => setTo(e.target.value)} />
-      </div>
-      <div className="kpi-grid">
-        <Card className="kpi"><Wallet className="icon" size={22} /><div className="label">Receita (vendas)</div><div className="value gold">{formatPrice(revenue)}</div></Card>
-        <Card className="kpi"><TrendingUp className="icon" size={22} /><div className="label">Entradas avulsas</div><div className="value">{formatPrice(movesIn)}</div></Card>
-        <Card className="kpi"><TrendingDown className="icon" size={22} /><div className="label">Despesas + saídas</div><div className="value">{formatPrice(expenses + movesOut)}</div></Card>
-        <Card className="kpi"><Receipt className="icon" size={22} /><div className="label">Resultado</div><div className="value gold">{formatPrice(result)}</div></Card>
-      </div>
-      <p className="text-sec text-xs mt-8">Gorjetas no período: {formatPrice(tips)} — são {nicho().id === 'barbearia' ? 'dos barbeiros' : 'da equipa'} e não entram na receita nem no resultado.</p>
-      <Card className="card-pad mt-16">
-        {linhas.length === 0 ? <EmptyState title="Sem vendas no período" /> : (
-          <div style={{ overflowX: 'auto' }}>
-            <table className="table">
-              <thead><tr><th>Data</th><th>Tipo</th><th>Cliente</th><th>O quê</th><th>Valor</th><th>Método</th></tr></thead>
-              <tbody>{linhas.map(l => (
-                <tr key={l.id}><td className="text-xs">{l.data}</td><td><Badge variant="default">{l.tipo}</Badge></td><td>{l.cliente}</td><td className="text-sm">{l.o}</td><td className="fw-600">{formatPrice(l.valor)}</td><td>{l.metodo || '—'}</td></tr>
-              ))}</tbody>
-            </table>
-          </div>
-        )}
-      </Card>
-    </AdminPage>
+    <RelPagina titulo="Financeiro" periodo={periodo}>
+      <Heroi rotulo="Resultado" valor={formatPrice(result)} sub={`Gorjetas ${formatPrice(tips)} · ficam ${nicho().id === 'barbearia' ? 'para os barbeiros' : 'para a equipa'}`} />
+      <Numeros itens={[
+        { l: 'Vendas', v: formatPrice(revenue), bom: revenue > 0 },
+        { l: 'Entradas', v: formatPrice(movesIn) },
+        { l: 'Despesas', v: formatPrice(expenses + movesOut), mal: expenses + movesOut > revenue + movesIn },
+      ]} />
+      <Cartao titulo="Vendas do período" largo>
+        <Linhas vazio="Sem vendas neste período." linhas={linhas.slice(0, 80).map(l => ({
+          id: l.id, a: `${l.cliente} · ${l.o}`, b: `${fmtData(l.data)} · ${l.tipo}${l.metodo ? ` · ${l.metodo}` : ''}`, c: formatPrice(l.valor),
+        }))} />
+      </Cartao>
+    </RelPagina>
   );
 }
