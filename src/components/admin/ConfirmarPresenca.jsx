@@ -110,6 +110,22 @@ export default function ConfirmarPresenca() {
   const ap = cobrar ? (data.appointments || []).find(a => a.id === cobrar) : null;
   const hora = a => `${a.date.split('-').reverse().slice(0, 2).join('/')} · ${a.startTime}${a.endTime ? '–' + a.endTime : ''}`;
 
+  /* 22/12/2026: o iPhone pinta a zona das horas com a cor do tema
+     (theme-color). Com a janela aberta escurece-se também, senão fica uma
+     faixa clara em gradiente lá em cima. */
+  const janelaAberta = !!(mostrar || (verPendentes && !cobrar));
+  useEffect(() => {
+    if (!janelaAberta) return undefined;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (!meta) return undefined;
+    const antes = meta.getAttribute('content');
+    const bg = getComputedStyle(document.body).backgroundColor;
+    const m = bg.match(/\d+(\.\d+)?/g);
+    const escuro = m ? '#' + m.slice(0, 3).map(v => Math.round(Number(v) * 0.38).toString(16).padStart(2, '0')).join('') : '#3a3a3c';
+    meta.setAttribute('content', escuro);
+    return () => { if (antes != null) meta.setAttribute('content', antes); };
+  }, [janelaAberta]);
+
   return (
     <>
       {pendentes.length > 0 && !mostrar && !cobrar && location.pathname !== '/admin/mais' && (
@@ -168,7 +184,7 @@ export default function ConfirmarPresenca() {
         /* 22/12/2026: passa 40px para lá de cada borda — o desfoque não deixa a faixa clara em cima (atrás das horas) — e cobre também a barra de baixo. */
         .presenca-fundo { position: fixed; inset: -40px; z-index: 9000; background: rgba(0,0,0,.62); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); display: grid; place-items: center; padding: 58px; }
         .presenca-caixa { width: 100%; max-width: 420px; background: var(--surface, #141210); color: var(--text, #EDE8DF); border: 1px solid var(--border, rgba(255,255,255,.1)); border-radius: 20px; padding: 22px 20px 16px; box-shadow: 0 24px 60px rgba(0,0,0,.5); display: grid; gap: 10px; }
-        .presenca-caixa h2 { margin: 0; font-size: 22px; line-height: 1.2; }
+        .presenca-caixa h2 { margin: 0; font-family: 'Inter', system-ui, sans-serif; font-size: 21px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; }
         .presenca-etiqueta { font-size: 12px; font-weight: 700; color: var(--gold, #C9A227); letter-spacing: .02em; }
         .presenca-sub { margin: 0; font-size: 14px; color: var(--text-sec, #A8A29E); line-height: 1.45; }
         .presenca-botoes { display: grid; gap: 10px; margin-top: 6px; }

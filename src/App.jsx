@@ -143,6 +143,16 @@ function AdminRoute({ children }) {
 
 function AppRoutes() {
   const location = useLocation();
+  /* 22/12/2026: as páginas da barra de baixo descarregam-se em segundo plano
+     logo à entrada — tocar num separador abre na hora. */
+  useEffect(() => {
+    if (!location.pathname.startsWith('/admin')) return undefined;
+    const t = setTimeout(() => {
+      [() => import('@/pages/admin/Agenda'), () => import('@/pages/admin/Customers'),
+        () => import('@/pages/admin/Seccao'), () => import('@/pages/admin/Mais')].forEach(f => f().catch(() => {}));
+    }, 1200);
+    return () => clearTimeout(t);
+  }, [location.pathname.startsWith('/admin')]); // eslint-disable-line react-hooks/exhaustive-deps
   const isAdminPage = location.pathname.startsWith('/admin');
   return (
     /*
@@ -320,7 +330,9 @@ export default function App() {
    */
   return (
     <AuthProvider>
-      <Router>
+      {/* 22/12/2026: v7_startTransition — ao mudar de página fica a anterior
+          até a nova estar pronta, em vez de piscar o ecrã com a roda. */}
+      <Router future={{ v7_startTransition: true }}>
         <ScrollToTop />
         <AvisoVersao />
         <ToastProvider>
