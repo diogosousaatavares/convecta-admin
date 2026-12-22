@@ -3430,3 +3430,14 @@ html, body { overscroll-behavior: none; }
 @media (max-width: 767px) and (prefers-reduced-motion: reduce) {
   .bnav-lente { transition: none; }
 }
+
+/* 22/12/2026 (Diogo): a lente é amarela, como o dia escolhido na agenda —
+   um só amarelo, com o ícone e o nome escuros por cima. */
+@media (max-width: 767px) {
+  .bnav-lente::before {
+    background: var(--gold); border: 0;
+    box-shadow: 0 4px 14px rgba(var(--gold-rgb), .35), inset 0 1px 0 rgba(255, 255, 255, .35);
+  }
+  .bnav-item.activo, .bnav-principal.activo span { color: var(--on-gold, #111); }
+  .bnav-item.activo svg { stroke-width: 2.2; }
+}
