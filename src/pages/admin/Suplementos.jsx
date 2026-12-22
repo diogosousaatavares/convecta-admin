@@ -21,19 +21,19 @@ export default function Suplementos() {
   const SUPS = [
     {
       id: 'pagamentos', icon: CreditCard, nome: 'Pagamentos online',
-      desc: 'O cliente paga ao marcar — cartão, Apple Pay, Google Pay ou MB WAY. Acabam as faltas.',
+      desc: 'O cliente paga ao marcar. Acabam as faltas.',
       to: '/admin/pagamentos-online', estado: estadoPagamentos,
     },
     {
       // 01/11/2026: o suplemento Google Reviews (2,99 €/mês) — com o ícone do Diogo.
       id: 'avaliacoes', img: '/google-reviews/icone-192.png', nome: 'Google Reviews',
-      desc: 'Depois de cada corte, o cliente recebe o link para te avaliar no Google. Mais avaliações, mais clientes novos.',
+      desc: 'Mais avaliações no Google, mais clientes.',
       to: '/admin/avaliacoes-google', estado: null,
-      preco: 'Grátis por tempo limitado',
+      preco: 'Grátis',
     },
     {
       id: 'novo-espaco', icon: Store, nome: 'Adição de novo espaço',
-      desc: 'Junta um segundo tipo no mesmo sítio (ex. unhas + cabelo) ou um segundo negócio ligado.',
+      desc: 'Um segundo negócio ou tipo no mesmo sítio.',
       to: '/admin/subscricao#segundo-tipo', estado: null,
     },
   ];
@@ -42,20 +42,18 @@ export default function Suplementos() {
     <AdminPage title="Suplementos">
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
       <div className="sup">
-        <div className="sup-topo">
-          <span className="sup-beta">beta</span>
-          <p>Mais funcionalidades para juntares ao teu plano quando precisares. Pagas só o que ligares.</p>
-        </div>
+        <p className="sup-topo">Junta ao teu plano só o que precisares.</p>
 
         <div className="sup-lista">
           {SUPS.map(s => (
             <Link key={s.id} to={s.to} className="sup-item">
               {s.img ? <img className="sup-img" src={s.img} alt="" /> : <span className="sup-ico"><s.icon size={22} /></span>}
               <span className="sup-txt">
-                <b>{s.nome}{s.estado && <i className="sup-sel"><Check size={12} /> {s.estado}</i>}{s.preco && <i className="sup-preco">{s.preco}</i>}</b>
+                <b>{s.nome}</b>
                 <span>{s.desc}</span>
               </span>
-              <ChevronRight size={20} className="sup-seta" />
+              {s.estado ? <i className="sup-sel"><Check size={13} /> Ativo</i> : s.preco ? <i className="sup-preco">{s.preco}</i> : null}
+              <ChevronRight size={18} className="sup-seta" />
             </Link>
           ))}
         </div>
@@ -65,18 +63,19 @@ export default function Suplementos() {
 }
 
 const CSS = `
+/* 22/12/2026 (Diogo): limpo — uma lista, ícones neutros, uma linha cada. */
 .sup { max-width: 640px; }
-.sup-topo { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
-.sup-beta { font-size: 11.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; background: var(--gold); color: #15120E; }
-.sup-topo p { margin: 0; flex: 1 1 240px; color: var(--text-sec); font-size: 14.5px; line-height: 1.5; }
-.sup-lista { display: grid; gap: 12px; }
-.sup-item { display: flex; align-items: flex-start; gap: 14px; padding: 18px; border-radius: 16px; border: 1px solid var(--border); background: var(--surface); text-decoration: none; color: var(--text); }
-.sup-img { width: 44px; height: 44px; border-radius: 13px; flex-shrink: 0; display: block; }
-.sup-preco { font-style: normal; font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: var(--gold); color: #15120E; }
-.sup-ico { width: 44px; height: 44px; border-radius: 13px; flex-shrink: 0; display: grid; place-items: center; color: #15120E; background: var(--gold); }
-.sup-txt { flex: 1; min-width: 0; display: grid; gap: 4px; }
-.sup-txt > b { font-size: 16.5px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.sup-sel { font-style: normal; font-size: 12px; font-weight: 700; color: var(--success); display: inline-flex; align-items: center; gap: 3px; }
-.sup-txt > span { font-size: 14px; color: var(--text-sec); line-height: 1.5; }
-.sup-seta { color: var(--text-ter); flex-shrink: 0; margin-top: 10px; }
+.sup-topo { margin: 0 0 14px; color: var(--text-sec); font-size: 14.5px; }
+.sup-lista { display: grid; border-radius: 18px; border: 1px solid var(--border); background: var(--surface); overflow: hidden; }
+.sup-item { display: flex; align-items: center; gap: 14px; min-height: 72px; padding: 12px 14px; text-decoration: none; color: var(--text); }
+.sup-item + .sup-item { border-top: 1px solid var(--border); }
+.sup-item:active { background: rgba(var(--veu), .04); }
+.sup-img { width: 44px; height: 44px; border-radius: 13px; flex-shrink: 0; display: block; border: 1px solid var(--border); }
+.sup-ico { width: 44px; height: 44px; border-radius: 13px; flex-shrink: 0; display: grid; place-items: center; color: var(--text); background: rgba(var(--veu), .06); }
+.sup-txt { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.sup-txt > b { font-size: 16px; font-weight: 650; }
+.sup-txt > span { font-size: 13.5px; color: var(--text-sec); line-height: 1.4; }
+.sup-sel { font-style: normal; font-size: 12.5px; font-weight: 700; color: var(--success); display: inline-flex; align-items: center; gap: 3px; flex-shrink: 0; }
+.sup-preco { font-style: normal; font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 999px; flex-shrink: 0; color: var(--gold-tinta); background: rgba(var(--gold-rgb), .14); }
+.sup-seta { color: var(--text-ter); flex-shrink: 0; }
 `;

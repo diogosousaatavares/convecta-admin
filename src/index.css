@@ -3634,3 +3634,6 @@ html:not(.theme-light) .aviso-curto-btn { background: var(--gold); color: #111; 
 .sub-estado-txt b { font-size: 17px; font-weight: 650; color: var(--text); }
 .sub-estado-txt small { font-size: 13px; color: var(--text-sec); }
 .sub-estado-pill { font-size: 12.5px; font-weight: 700; padding: 5px 10px; border-radius: 999px; background: rgba(22,163,74,.12); color: var(--success, #16A34A); white-space: nowrap; }
+
+/* O ícone do Google Reviews passou a branco (22/12/2026): um contorno fino para não se perder no branco. */
+.gr-previa img, .grc-selo img { border: 1px solid var(--border); box-sizing: border-box; }
