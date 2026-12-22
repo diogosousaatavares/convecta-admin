@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Wallet, Plus, Trash2, Lock, Unlock, Banknote, CreditCard, Smartphone, Receipt, TrendingDown, Gift, Coins, ShoppingBag, Repeat } from 'lucide-react';
+import { CSS_REL, Heroi, Numeros } from '@/components/admin/relatorio/Relatorio';
 import AdminLayout from '@/components/AdminLayout';
 import PageInfo from '@/components/admin/PageInfo';
 import LinhaDinheiro from '@/components/admin/LinhaDinheiro';
@@ -128,7 +129,7 @@ export default function Cash() {
       <div className="page-head" data-tour="caixa">
         <div className="flex justify-between items-center" style={{ flexWrap: 'wrap', gap: 12 }}>
           <div className="h1-com-ajuda"><h1>Caixa e pagamentos</h1><PageInfo /></div>
-          {session && <Badge variant="success">Caixa aberta · {new Date(session.openedAt).toLocaleTimeString('pt-PT').slice(0, 5)}</Badge>}
+          {session && <span className="cx-aberta">Aberta às {new Date(session.openedAt).toLocaleTimeString('pt-PT').slice(0, 5)} · fundo {formatPrice(session.openingBalance)}</span>}
         </div>
       </div>
 
@@ -140,17 +141,19 @@ export default function Cash() {
         </Card>
       ) : (
         <>
-          <div className="kpi-grid">
-            <Card className="kpi"><Receipt className="icon" size={22} /><div className="label">Vendas (total)</div><div className="value gold">{formatPrice(totalSales)}</div></Card>
-            <Card className="kpi"><TrendingDown className="icon" size={22} /><div className="label">Despesas</div><div className="value">{formatPrice(totalExpenses)}</div></Card>
-            <Card className={`kpi${(totalPacks > 0 || data.business?.packs?.ativo === true) ? '' : ' kpi-largo'}`}><Banknote className="icon" size={22} /><div className="label">Receita líquida</div><div className={`value ${netRevenue < 0 ? 'neg' : 'gold'}`}>{formatPrice(netRevenue)}</div></Card>
-            {(totalPacks > 0 || data.business?.packs?.ativo === true) && (
-              <Card className="kpi"><Repeat className="icon" size={22} /><div className="label">Packs</div><div className="value gold">{formatPrice(totalPacks)}</div></Card>
-            )}
-            <Card className="kpi so-pc"><Wallet className="icon" size={22} /><div className="label">Fundo de abertura</div><div className="value">{formatPrice(session.openingBalance)}</div></Card>
-            <Card className="kpi so-pc"><ShoppingBag className="icon" size={22} /><div className="label">Produtos</div><div className="value gold">{formatPrice(totalProdutos)}</div></Card>
-            <Card className="kpi so-pc"><Coins className="icon" size={22} /><div className="label">Gorjetas</div><div className="value gold">{formatPrice(totalTips)}</div></Card>
-            <Card className="kpi so-pc"><TrendingDown className="icon" size={22} /><div className="label">Descontos</div><div className="value">{formatPrice(totalDiscounts)}</div></Card>
+          {/* 22/12/2026 (Diogo: «organizada»): o mesmo desenho dos relatórios. */}
+          <style>{CSS_REL}</style>
+          <div className="rp" style={{ marginBottom: 14 }}>
+            <Heroi rotulo="Vendas da sessão" valor={formatPrice(totalSales)} sub={`Receita líquida ${formatPrice(netRevenue)} · em dinheiro na caixa ${formatPrice(expectedCash)}`} />
+            <Numeros itens={[
+              { l: 'Despesas', v: formatPrice(totalExpenses) },
+              { l: 'Gorjetas', v: formatPrice(totalTips) },
+              { l: (totalPacks > 0 || data.business?.packs?.ativo === true) ? 'Packs' : 'Produtos', v: formatPrice((totalPacks > 0 || data.business?.packs?.ativo === true) ? totalPacks : totalProdutos) },
+            ]} />
+            <div className="cx-acoes">
+              <button type="button" className="cx-acao" onClick={() => setExpModal(true)}><Plus size={17} /> Despesa</button>
+              <button type="button" className="cx-acao perigo" onClick={() => setCloseModal(true)}><Lock size={17} /> Fechar caixa</button>
+            </div>
           </div>
 
           {payable.length > 0 && (
@@ -178,10 +181,7 @@ export default function Cash() {
             <Card className="card-pad">
               <div className="flex justify-between items-center mb-16 vs-head">
                 <h3 style={{ fontSize: 18 }}>Vendas da sessão</h3>
-                <div className="flex gap-8 vs-botoes">
-                  <Button size="sm" variant="secondary" onClick={() => setExpModal(true)}><Plus size={15} /> Despesa</Button>
-                  <Button size="sm" variant="danger" onClick={() => setCloseModal(true)}><Lock size={15} /> Fechar caixa</Button>
-                </div>
+
               </div>
               {sales.length === 0 && vendasProdutos.length === 0 && vendasPacks.length === 0 ? (
                 <EmptyState icon={() => <Receipt />} title="Sem vendas" />

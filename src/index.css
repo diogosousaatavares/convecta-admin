@@ -3756,3 +3756,12 @@ html:not(.theme-light) .aviso-curto-btn { background: var(--gold); color: #111; 
 .nc-ficha input { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 16px; font-weight: 500; color: var(--text); outline: none; padding: 14px 0; }
 .nc-ficha input::placeholder { color: var(--text-ter); font-weight: 400; }
 .nc-ficha:focus-within { border-color: rgba(var(--gold-rgb), .6); }
+
+/* Caixa (22/12/2026) */
+.cx-aberta { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; color: var(--text-sec); }
+.cx-aberta::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #22C55E; box-shadow: 0 0 0 4px rgba(34,197,94,.18); }
+.cx-acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cx-acao { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+.cx-acao.perigo { color: #B91C1C; border-color: rgba(239,68,68,.35); background: rgba(239,68,68,.06); }
+@media (min-width: 1024px) { .cx-acoes { grid-column: 1 / -1; max-width: 520px; } }
+.cobrar-row { border-radius: 14px !important; }
