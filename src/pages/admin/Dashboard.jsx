@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Bell, CalendarDays, Users, UserPlus, CreditCard, TrendingUp, TrendingDown, Wallet, AlertTriangle, Package, Megaphone, Award, Star, ArrowUpRight, ArrowDownRight, Lock, Clock, Repeat, UserX, Filter, MoreHorizontal, ChevronRight } from 'lucide-react';
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, PieChart, Pie, Cell, BarChart, Bar } from 'recharts';
 import { useAuth, useStore } from '@/hooks/useStore';
+import { CSS_REL, Heroi, Numeros } from '@/components/admin/relatorio/Relatorio';
 import AdminLayout from '@/components/AdminLayout';
 import BotaoAtualizar from '@/components/admin/BotaoAtualizar';
 import PageInfo from '@/components/admin/PageInfo';
@@ -189,26 +190,24 @@ export default function Dashboard() {
   return (
     <AdminLayout>
       <style dangerouslySetInnerHTML={{ __html: CSS_RESUMO }} />
-      <div className="page-head" style={{ paddingBottom: 0 }}>
-        <div className="flex justify-between items-center" style={{ flexWrap: 'wrap', gap: 12, marginBottom: 16 }}>
-          {/* Saiu a saudacao («Ola, Diogo») e a linha das datas por baixo do
-              titulo: a saudacao nao e informacao, e as datas ja estao nos
-              botoes Hoje/Semana/Mes que estao ao lado. */}
-          <div className="h1-com-ajuda"><h1 style={{ margin: 0 }}>Início</h1><PageInfo /></div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-          <BotaoAtualizar />
-          <div className="period-tabs">
-            <button className={period === 'today' ? 'active' : ''} onClick={() => setPeriod('today')}>Hoje</button>
-            <button className={period === 'week' ? 'active' : ''} onClick={() => setPeriod('week')}>Semana</button>
-            <button className={period === 'month' ? 'active' : ''} onClick={() => setPeriod('month')}>Mês</button>
-            <button className={period === 'custom' ? 'active' : ''} onClick={() => setPeriod('custom')}>Custom</button>
-          </div>
+      <style>{CSS_REL}</style>
+      {/* 22/12/2026 (Diogo: «o início está mau»): o mesmo desenho dos relatórios. */}
+      <div className="page-head rp-titulo" style={{ marginBottom: 14 }}><div className="h1-com-ajuda"><h1 style={{ margin: 0 }}>Início</h1><PageInfo /></div></div>
+      <div className="rp" style={{ marginBottom: 14 }}>
+        <div className="rp-topo">
+          <div className="rp-periodos" role="tablist">
+            {[['today', 'Hoje'], ['week', 'Semana'], ['month', 'Mês'], ['custom', 'Datas']].map(([k, l]) => (
+              <button key={k} type="button" className={period === k ? 'on' : ''} onClick={() => setPeriod(k)}>{l}</button>
+            ))}
           </div>
         </div>
-        {period === 'custom' && <div className="flex gap-12 mb-16" style={{ flexWrap: 'wrap' }}><div className="field" style={{ marginBottom: 0 }}><label className="label">De</label><input type="date" className="input" value={custom.from} onChange={e => setCustom(f => ({ ...f, from: e.target.value }))} /></div><div className="field" style={{ marginBottom: 0 }}><label className="label">Até</label><input type="date" className="input" value={custom.to} onChange={e => setCustom(f => ({ ...f, to: e.target.value }))} /></div></div>}
+        {period === 'custom' && (
+          <div className="rp-datas">
+            <label><span>De</span><input type="date" className="input" value={custom.from} onChange={e => setCustom(f => ({ ...f, from: e.target.value }))} /></label>
+            <label><span>Até</span><input type="date" className="input" value={custom.to} onChange={e => setCustom(f => ({ ...f, to: e.target.value }))} /></label>
+          </div>
+        )}
       </div>
-
-
       {/* A tira de avisos de stock saiu daqui a 28/09/2026: sao quatro
           rectangulos amarelos antes do primeiro numero, e o stock tem
           pagina propria. O Resumo responde a "como vai o negocio". */}
@@ -295,41 +294,27 @@ export default function Dashboard() {
         * pagina propria — a Caixa, os Relatorios, o Desempenho — e e la que
         * se vai quando um numero levanta uma pergunta.
         */}
-      <div className="res-numeros">
-        {[
-          { l: 'Receita', v: formatPrice(periodRevenue) },
-          { l: 'Marcações', v: periodActive.length },
-          { l: 'Ocupação', v: `${String(occupancy).replace('.', ',')}%`, cor: occupancy >= 70 ? '#22C55E' : undefined },
+      <div className="rp">
+        <Heroi rotulo="Receita" valor={formatPrice(periodRevenue)} sub={`${periodActive.length} ${periodActive.length === 1 ? 'marcação' : 'marcações'} · resultado ${formatPrice(periodResult)}`}>
+          <ResponsiveContainer width="100%" height={110}>
+            <AreaChart data={revenue7} margin={{ top: 6, right: 0, left: 0, bottom: 0 }}>
+              <defs><linearGradient id="inicioGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="var(--gold)" stopOpacity={0.45} />
+                <stop offset="100%" stopColor="var(--gold)" stopOpacity={0} />
+              </linearGradient></defs>
+              <XAxis dataKey="day" hide />
+              <YAxis hide />
+              <Tooltip contentStyle={{ background: 'var(--elevated)', border: '1px solid var(--border)', borderRadius: 10, color: 'var(--text)' }} formatter={v => formatPrice(v)} />
+              <Area type="monotone" dataKey="rev" stroke="var(--gold)" strokeWidth={2.5} fill="url(#inicioGrad)" />
+            </AreaChart>
+          </ResponsiveContainer>
+        </Heroi>
+        <Numeros itens={[
+          { l: 'Ocupação', v: `${String(occupancy).replace('.', ',')}%`, bom: occupancy >= 70 },
           { l: 'Ticket médio', v: formatPrice(ticketMedio) },
-          { l: 'Despesas', v: formatPrice(periodExpenses) },
-          { l: 'Resultado', v: formatPrice(periodResult),
-            cor: periodResult < 0 ? '#EF4444' : undefined },
-        ].map(k => (
-          <div className="res-num" key={k.l}>
-            <span>{k.l}</span>
-            <b style={k.cor ? { color: k.cor } : undefined}>{k.v}</b>
-          </div>
-        ))}
+          { l: 'Despesas', v: formatPrice(periodExpenses), mal: periodResult < 0 },
+        ]} />
       </div>
-
-      {/* A «Agenda de hoje» saiu daqui: e o separador «Hoje», que esta a um
-          toque na barra de baixo, e era a mesma lista duas vezes. */}
-      <Card className="card-pad dash-chart-panel" style={{ marginBottom: 14 }}>
-        <div className="dash-panel-head"><h3 style={{ fontSize: 17 }}>Receita — últimos 7 dias</h3></div>
-        <ResponsiveContainer width="100%" height={220}>
-          <AreaChart data={revenue7} margin={{ left: -18, right: 8, top: 8, bottom: 0 }}>
-            <defs><linearGradient id="dashboardRevenue" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="var(--graf-2)" stopOpacity={0.45} />
-              <stop offset="100%" stopColor="var(--graf-2)" stopOpacity={0} />
-            </linearGradient></defs>
-            <CartesianGrid strokeDasharray="3 3" stroke="var(--linha-grafico)" />
-            <XAxis dataKey="day" stroke="var(--text-ter)" fontSize={12} tickLine={false} axisLine={false} />
-            <YAxis stroke="var(--text-ter)" fontSize={12} tickLine={false} axisLine={false} />
-            <Tooltip contentStyle={{ background: 'var(--elevated)', border: '1px solid var(--border)', borderRadius: 8 }} />
-            <Area type="monotone" dataKey="rev" stroke="var(--graf-2)" strokeWidth={2.5} fill="url(#dashboardRevenue)" />
-          </AreaChart>
-        </ResponsiveContainer>
-      </Card>
 
       {/* O «Ranking barbeiros» e os «Servicos mais vendidos» sairam: o
           primeiro e a pagina Desempenho da equipa, o segundo e o relatorio
@@ -341,6 +326,9 @@ export default function Dashboard() {
 }
 
 const CSS_RESUMO = `
+.rp-datas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.rp-datas label { display: grid; gap: 4px; font-size: 12.5px; color: var(--text-sec); }
+.rp-datas .input { margin: 0; }
 .res-numeros {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
   gap: 10px; margin-bottom: 16px;
