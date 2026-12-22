@@ -127,12 +127,19 @@ export default function Customers() {
         open={!!editing}
         onClose={close}
         title={editing === 'new' ? 'Novo cliente' : 'Editar cliente'}
-        footer={<><Button variant="ghost" onClick={close}>Cancelar</Button><Button variant="primary" onClick={save}>Guardar</Button></>}
       >
-        <div className="field"><label className="label">Nome *</label><input className="input" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} placeholder="Nome completo" /></div>
-        <div className="field"><label className="label">Email</label><input className="input" type="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} placeholder="email@exemplo.com" /></div>
-        <div className="field"><label className="label">Telefone</label><input className="input" type="tel" value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} placeholder="+351 9XX XXX XXX" /></div>
-        <div className="field"><label className="label">Data de nascimento</label><input className="input" type="date" value={form.birthDate} onChange={e => setForm({ ...form, birthDate: e.target.value })} /></div>
+        {/* 22/12/2026 (Diogo: «da forma mais bonita»): uma ficha só, linhas limpas. */}
+        <div className="nc-avatar"><Avatar name={form.name || '?'} size="lg" /></div>
+        <div className="nc-ficha">
+          <label><span>Nome</span><input value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} placeholder="Nome e apelido" autoFocus={editing === 'new'} /></label>
+          <label><span>Telemóvel</span><input type="tel" inputMode="tel" value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} placeholder="9XX XXX XXX" /></label>
+          <label><span>Email</span><input type="email" inputMode="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} placeholder="opcional" /></label>
+          <label><span>Aniversário</span><input type="date" value={form.birthDate} onChange={e => setForm({ ...form, birthDate: e.target.value })} /></label>
+        </div>
+        <div className="ck-botoes">
+          <button type="button" className="nm-criar" onClick={save} disabled={!String(form.name || '').trim()}>{editing === 'new' ? 'Criar cliente' : 'Guardar'}</button>
+          <button type="button" className="cd-voltar" onClick={close}>Cancelar</button>
+        </div>
       </Modal>
 
       {/* Apagar uma ficha criada por engano. So vai avante se ninguem a usou

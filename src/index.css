@@ -3713,3 +3713,46 @@ html:not(.theme-light) .aviso-curto-btn { background: var(--gold); color: #111; 
 .rg-de-para i { font-style: normal; color: var(--text-ter); }
 .rg-de-para strong { color: var(--text); }
 .rg .nm-quando { margin: 0; }
+
+/* Nova marcação: o serviço é um botão simples que abre a lista (22/12/2026). */
+.nm-escolher { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 54px; padding: 8px 14px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); font: inherit; font-size: 15.5px; color: var(--text-sec); cursor: pointer; text-align: left; }
+.nm-escolher.cheio { color: var(--text); border-color: rgba(var(--gold-rgb), .7); }
+.nm-escolher span { display: grid; gap: 1px; min-width: 0; }
+.nm-escolher b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nm-escolher small { font-size: 12.5px; color: var(--text-sec); }
+.nm-lista { margin-top: 6px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); max-height: 260px; overflow-y: auto; animation: pk-abre 200ms ease both; }
+.nm-lista button { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 50px; padding: 0 14px; border: 0; border-bottom: 1px solid var(--border); background: none; font: inherit; color: var(--text); cursor: pointer; text-align: left; }
+.nm-lista button:last-child { border-bottom: 0; }
+.nm-lista button span { font-size: 15px; font-weight: 500; }
+.nm-lista button small { font-size: 12.5px; color: var(--text-sec); white-space: nowrap; }
+.nm-lista button.on { background: rgba(var(--gold-rgb), .12); }
+
+.bq-motivos { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.bq-motivos button { min-height: 38px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text-sec); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.bq-motivos button.on { color: #111; border-color: transparent; background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 78%, #fff), var(--gold)); }
+.nm-quando select.input { text-align: center; text-align-last: center; }
+
+/* Cartão de fidelidade (definições), 22/12/2026: lista limpa com − + */
+.fid-lista { padding: 4px 16px 14px; border-radius: 20px; background: var(--surface); border: 1px solid var(--border); box-shadow: 0 6px 20px rgba(0,0,0,.04); }
+.fid-linha { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 58px; border-bottom: 1px solid var(--border); }
+.fid-linha > b { font-size: 16px; }
+.fid-linha > span { font-size: 15px; color: var(--text); }
+.fid-corpo.off { opacity: .45; pointer-events: none; }
+.fid-corpo .fid-linha:last-child { border-bottom: 0; margin-bottom: 10px; }
+.fid-texto { width: 52%; min-height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--elevated); font: inherit; font-size: 15px; font-weight: 600; color: var(--text); text-align: right; }
+.fid-passo { display: inline-flex; align-items: center; gap: 4px; padding: 3px; border-radius: 12px; background: var(--elevated); border: 1px solid var(--border); }
+.fid-passo button { width: 34px; height: 34px; border-radius: 9px; border: 0; background: var(--surface); color: var(--text); font: inherit; font-size: 18px; font-weight: 600; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.fid-passo b { min-width: 74px; text-align: center; font-size: 14.5px; font-variant-numeric: tabular-nums; }
+.fid-seg { display: inline-flex; gap: 3px; padding: 3px; border-radius: 12px; background: var(--elevated); border: 1px solid var(--border); }
+.fid-seg button { min-height: 34px; padding: 0 14px; border-radius: 9px; border: 0; background: transparent; color: var(--text-sec); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.fid-seg button.on { background: var(--surface); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+
+/* Novo / editar cliente (22/12/2026): ficha limpa. */
+.nc-avatar { display: grid; place-items: center; margin: 0 0 14px; }
+.nc-ficha { border-radius: 16px; border: 1px solid var(--border); background: var(--surface); overflow: hidden; margin-bottom: 16px; }
+.nc-ficha label { display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 0 14px; border-bottom: 1px solid var(--border); }
+.nc-ficha label:last-child { border-bottom: 0; }
+.nc-ficha span { width: 96px; flex-shrink: 0; font-size: 14px; color: var(--text-sec); font-weight: 500; }
+.nc-ficha input { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 16px; font-weight: 500; color: var(--text); outline: none; padding: 14px 0; }
+.nc-ficha input::placeholder { color: var(--text-ter); font-weight: 400; }
+.nc-ficha:focus-within { border-color: rgba(var(--gold-rgb), .6); }

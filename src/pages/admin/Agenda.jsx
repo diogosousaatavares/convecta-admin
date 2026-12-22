@@ -418,7 +418,8 @@ export default function Agenda() {
   // a hora escolhidos. O botão continua a funcionar como antes (em branco).
   // Clicar numa hora da grelha: primeiro pergunta-se o que fazer — marcar ou
   // bloquear. O botão Encaixe (sem hora) vai direto à marcação.
-  const [escolha, setEscolha] = useState(null);   // {professionalId, startTime}
+  const [escolha, setEscolha] = useState(null);
+  const [listaSvc, setListaSvc] = useState(false);   // {professionalId, startTime}
   const [bloqMotivo, setBloqMotivo] = useState('');
   const [aBloquear, setABloquear] = useState(false);
   const [avisoPassado, setAvisoPassado] = useState(false);
@@ -981,14 +982,25 @@ export default function Agenda() {
               </div>
             ) : (
               <>
-                <div className="field"><label className="label">A partir de</label><input className="input" type="time" step="300" value={escolha.startTime} onChange={e => setEscolha(x => ({ ...x, startTime: e.target.value }))} /></div>
-                <div className="field"><label className="label">Motivo</label><input className="input" placeholder="Almoço, fornecedor…" value={bloqMotivo} onChange={e => setBloqMotivo(e.target.value)} /></div>
-                <div className="field"><label className="label">Duração</label>
-                  <select className="select" value={bloqDur} onChange={e => setBloqDur(e.target.value)}>
-                    {[['30', '30 min'], ['60', '1 h'], ['90', '1 h 30'], ['120', '2 h'], ['180', '3 h'], ['240', '4 h']].map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-                  </select>
+                {/* 22/12/2026: bloquear no mesmo estilo da nova marcação. */}
+                <div className="nm-quando">
+                  <label><span>A partir de</span><input className="input" type="time" step="300" value={escolha.startTime} onChange={e => setEscolha(x => ({ ...x, startTime: e.target.value }))} /></label>
+                  <label><span>Duração</span>
+                    <select className="input" value={bloqDur} onChange={e => setBloqDur(e.target.value)}>
+                      {[['30', '30 min'], ['60', '1 h'], ['90', '1 h 30'], ['120', '2 h'], ['180', '3 h'], ['240', '4 h'], ['480', 'Dia todo']].map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                    </select>
+                  </label>
                 </div>
-                <Button variant="primary" block onClick={async () => { const e = escolha; setEscolha(null); await handleBlock(e.professionalId, e.startTime, bloqMotivo.trim(), bloqDur, e.dia); setBloqMotivo(''); }}>Bloquear</Button>
+                <div className="bq-motivos">
+                  {['Almoço', 'Folga', 'Fornecedor', 'Pessoal'].map(m => (
+                    <button key={m} type="button" className={bloqMotivo === m ? 'on' : ''} onClick={() => setBloqMotivo(bloqMotivo === m ? '' : m)}>{m}</button>
+                  ))}
+                </div>
+                <input className="input" placeholder="Ou escreve o motivo (opcional)" value={['Almoço', 'Folga', 'Fornecedor', 'Pessoal'].includes(bloqMotivo) ? '' : bloqMotivo} onChange={e => setBloqMotivo(e.target.value)} style={{ marginBottom: 14 }} />
+                <div className="ck-botoes">
+                  <button type="button" className="nm-criar" onClick={async () => { const e = escolha; setEscolha(null); await handleBlock(e.professionalId, e.startTime, bloqMotivo.trim(), bloqDur, e.dia); setBloqMotivo(''); }}>Bloquear {escolha.startTime}</button>
+                  <button type="button" className="cd-voltar" onClick={() => { setEscolha(null); setABloquear(false); }}>Cancelar</button>
+                </div>
               </>
             )}
           </div>
@@ -1021,14 +1033,28 @@ export default function Agenda() {
           {/* 22/12/2026 (Diogo: «premium»): escolher a tocar, não em listas. */}
           <div className="field">
             <label className="label">Serviço</label>
-            <div className="nm-servicos">
-              {data.services.filter(s => s.isActive && !s.extra).map(s => (
-                <button key={s.id} type="button" className={`nm-svc${quick.serviceId === s.id ? ' on' : ''}`}
-                  onClick={() => { setQuick(f => ({ ...f, serviceId: s.id })); setQuickError(''); }}>
-                  <b>{s.name}</b><span>{Number(s.durationMinutes) || 30} min · {formatPrice(Number(s.price) || 0)}</span>
-                </button>
-              ))}
-            </div>
+            {/* 22/12/2026 (Diogo): um botão simples; toca e abre a lista. */}
+            {(() => {
+              const sv = data.services.find(x => x.id === quick.serviceId);
+              return (
+                <>
+                  <button type="button" className={`nm-escolher${sv ? ' cheio' : ''}`} onClick={() => setListaSvc(v => !v)} aria-expanded={listaSvc}>
+                    <span>{sv ? <><b>{sv.name}</b><small>{Number(sv.durationMinutes) || 30} min · {formatPrice(Number(sv.price) || 0)}</small></> : 'Escolher o serviço'}</span>
+                    <ChevronRight size={18} style={{ transform: listaSvc ? 'rotate(90deg)' : 'none', transition: 'transform 200ms ease' }} />
+                  </button>
+                  {listaSvc && (
+                    <div className="nm-lista">
+                      {data.services.filter(x => x.isActive && !x.extra).map(x => (
+                        <button key={x.id} type="button" className={quick.serviceId === x.id ? 'on' : ''}
+                          onClick={() => { setQuick(f => ({ ...f, serviceId: x.id })); setQuickError(''); setListaSvc(false); }}>
+                          <span>{x.name}</span><small>{Number(x.durationMinutes) || 30} min · {formatPrice(Number(x.price) || 0)}</small>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </>
+              );
+            })()}
             {quickError && <div className="text-sm mt-8" style={{ color: 'var(--error)' }}>{quickError}</div>}
           </div>
           {!so && (

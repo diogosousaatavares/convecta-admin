@@ -1,3 +1,4 @@
+import Toggle from '@/components/admin/Toggle';
 import React, { useEffect, useState } from 'react';
 import { Gift, Save } from 'lucide-react';
 import AdminPage from '@/components/admin/AdminPage';
@@ -69,49 +70,46 @@ export default function FidelizacaoPrograma() {
   return (
     <AdminPage title="Cartão de fidelidade" subtitle={`A cada X ${nicho().uns}, ${nicho().un === 'sessão' ? 'a seguinte' : 'o seguinte'} é grátis. O que decides aqui é o que o cliente vê no telemóvel.`}>
       <div className="fid-wrap" style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start', maxWidth: 900 }}>
-        <Card className="card-pad fid-form" style={{ flex: '1 1 320px', maxWidth: 460 }}>
-          {/* Arrumado a 15/10/2026: um interruptor em cima, os campos a largura
-              toda, os dois números lado a lado, o botão a largura toda. */}
-          <label className="loyalty-toggle-row" style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, paddingBottom: 14, marginBottom: 16, borderBottom: '1px solid var(--border)' }}>
-            <div className="fw-600" style={{ fontSize: 16 }}>Cartão de fidelidade</div>
-            <input type="checkbox" checked={ativo} onChange={e => setAtivo(e.target.checked)} style={{ width: 20, height: 20 }} />
-          </label>
-
-          <div style={{ opacity: ativo ? 1 : 0.5, transition: 'opacity .2s' }}>
-            <div className="field">
-              <label className="label">Prémio</label>
-              <input className="input" value={premio} disabled={!ativo}
-                onChange={e => setPremio(e.target.value)} placeholder={`Ex: ${nicho().premio}`} />
+        {/* 22/12/2026 (Diogo): uma lista de definições, como no iPhone. */}
+        <div className="fid-lista" style={{ flex: '1 1 320px', maxWidth: 460 }}>
+          <div className="fid-linha">
+            <b>Cartão de fidelidade</b>
+            <Toggle checked={ativo} onChange={() => setAtivo(!ativo)} />
+          </div>
+          <div className={`fid-corpo${ativo ? '' : ' off'}`}>
+            <div className="fid-linha">
+              <span>Prémio</span>
+              <input className="fid-texto" value={premio} disabled={!ativo} onChange={e => setPremio(e.target.value)} placeholder={nicho().premio} />
             </div>
-            <div className="grid-2">
-              <div className="field">
-                <label className="label">{nicho().Uns} até ao prémio</label>
-                <input type="number" className="input" min="3" max="20" value={carimbos} disabled={!ativo}
-                  onChange={e => setCarimbos(e.target.value)} />
-              </div>
-              <div className="field">
-                <label className="label">Validade (meses)</label>
-                <input type="number" className="input" min="0" max="24" value={validade} disabled={!ativo}
-                  onChange={e => setValidade(e.target.value)} />
+            <div className="fid-linha">
+              <span>{nicho().Uns} até ao prémio</span>
+              <div className="fid-passo">
+                <button type="button" disabled={!ativo} onClick={() => setCarimbos(v => String(Math.max(3, (Number(v) || 10) - 1)))}>−</button>
+                <b>{carimbos}</b>
+                <button type="button" disabled={!ativo} onClick={() => setCarimbos(v => String(Math.min(20, (Number(v) || 10) + 1)))}>+</button>
               </div>
             </div>
-            <div className="field">
-              <label className="label">Aspeto do cartão</label>
-              <div className="tipo-opcoes duas" role="radiogroup" aria-label="Aspeto do cartão">
+            <div className="fid-linha">
+              <span>Validade</span>
+              <div className="fid-passo">
+                <button type="button" disabled={!ativo} onClick={() => setValidade(v => String(Math.max(0, (Number(v) || 0) - 1)))}>−</button>
+                <b>{Number(validade) ? `${validade} ${Number(validade) === 1 ? 'mês' : 'meses'}` : 'Sem prazo'}</b>
+                <button type="button" disabled={!ativo} onClick={() => setValidade(v => String(Math.min(24, (Number(v) || 0) + 1)))}>+</button>
+              </div>
+            </div>
+            <div className="fid-linha">
+              <span>Aspeto</span>
+              <div className="fid-seg">
                 {[[false, 'Escuro'], [true, 'Claro']].map(([v, t]) => (
-                  <button key={t} type="button" role="radio" aria-checked={claro === v} disabled={!ativo}
-                    className={`tipo-opcao ${claro === v ? 'on' : ''}`} onClick={() => setClaro(v)}>
-                    <span className="tipo-opcao-t">{t}</span>
-                  </button>
+                  <button key={t} type="button" disabled={!ativo} className={claro === v ? 'on' : ''} onClick={() => setClaro(v)}>{t}</button>
                 ))}
               </div>
             </div>
           </div>
-
-          <Button variant="primary" block onClick={save} disabled={aGuardar}>
-            <Save size={16} /> {aGuardar ? 'A guardar…' : 'Guardar'}
-          </Button>
-        </Card>
+          <div className="ck-botoes" style={{ padding: '4px 0 2px' }}>
+            <button type="button" className="nm-criar" onClick={save} disabled={aGuardar}>{aGuardar ? 'A guardar…' : 'Guardar'}</button>
+          </div>
+        </div>
 
         <div className="fid-preview" style={{ flex: '1 1 260px', minWidth: 260 }}>
           <div className="nt-titulo" style={{ marginTop: 0 }}>Como o cliente o vê</div>
